@@ -26,9 +26,11 @@ Resolve the diff from the provided target (or default to the working tree):
 Run the project verification suite using `rtk` before reviewing code. Stop early if compilation, linting, formatting, or tests fail:
 
 1. **Standardized Task Runner**: Prioritize `mise` tasks:
+
    ```bash
    rtk mise run verify
    ```
+
    Or isolate failures with `rtk mise run lint` and `rtk mise run format:check`.
 2. **Fallback to `AGENTS.md`**: If no `mise` verification task exists, run all quality commands defined under `## Quality Commands` in `AGENTS.md`.
 
@@ -45,6 +47,9 @@ Run the project verification suite using `rtk` before reviewing code. Stop early
    - Verify safety floor: Ensure trust-boundary validation, error handling, security, and accessibility are not weakened.
    - Verify test relevance: Ensure non-trivial risky logic (branches, loops, parsers, state machines, transactions) is covered by targeted tests while honoring any `AGENTS.md` testing exemptions.
    - Check `shortcut:` conventions: Verify any deliberate compromises have concrete upgrade triggers.
+3. **Living Documentation Sync (`AGENTS.md` & `README.md`)**:
+   - Check whether the diff alters architecture boundaries, directory layout, `mise` tasks, CLI commands/flags, configuration keys, or public APIs/behavior.
+   - If corresponding updates to root `AGENTS.md`, root `README.md`, or affected module `README.md` files are missing, flag the drift as `[Should fix]` (or `[Must fix]` if `AGENTS.md` defines doc synchronization as a blocking gate). Exempt pure internal bugfixes, private refactors, and test-only changes with unchanged contracts.
 
 ---
 
@@ -53,12 +58,15 @@ Run the project verification suite using `rtk` before reviewing code. Stop early
 Organize all review findings into three strict tiers:
 
 ### 1. Must Fix (Bugs, security risks, data loss, broken contracts)
+
 *(If none found, explicitly state "None")*
 
 ### 2. Should Fix (Caller breakage, performance cliffs, missing risky-path tests, unhandled errors)
+
 *(If none found, explicitly state "None")*
 
 ### 3. Nice to Have (Simplification, dead code removal, readability)
+
 *(If none found, explicitly state "None")*
 
 ### Finding Structure

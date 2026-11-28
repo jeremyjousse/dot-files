@@ -9,7 +9,7 @@ Single source of truth for shared AI coding assistant skills and universal opera
   - `minimalist-engineering.instructions.md`: Senior minimalist engineering standards (6-step reuse ladder, safety floor, `shortcut:` tracking, skipped/deferred disclosure, terse communication).
 - **`skills/`**: Domain and workflow skills following the Agent Skills specification (`SKILL.md`), auto-discovered natively by OpenCode, Pi, and GitHub Copilot CLI:
   - **SDLC & Review**: `issue-discovery/`, `review-user-story/`, `sdlc-develop/`, `code-review/`, `sdlc-pr/`, `review-pr/`, `analyze-pr/`.
-  - **Audit & Maintenance**: `repo-audit/`, `tech-debt/`, `update-dependencies/`.
+  - **Audit & Maintenance**: `repo-audit/`, `repo-bootstrap/`, `tech-debt/`, `update-dependencies/`.
   - **Language & Craft**: `documentation-best-practices/`, `github/`, `obsidian-daily-notes/`, `python-best-practices/`, `rust-best-practices/`, `rust-senior-review/`, `svelte-best-practices/`, `tailwind-best-practices/`, `typescript-best-practices/`, `code-quality-analyzer/`.
 
 ## Multi-Harness Symlink Topology (`bootstrap.sh`)
