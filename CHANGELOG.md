@@ -1,3 +1,10 @@
+# [0.41.0](https://github.com/jeremyjousse/dot-files/compare/v0.40.0...v0.41.0) (2026-11-28)
+
+
+### Features
+
+* **opencode:** add repo-bootstrap skill and living documentation SDLC gates ([bca7264](https://github.com/jeremyjousse/dot-files/commit/bca7264f31fd40d85d4bb11dfbddba1ae9b052d5))
+
 # [0.40.0](https://github.com/jeremyjousse/dot-files/compare/v0.39.0...v0.40.0) (2026-11-27)
 
 
