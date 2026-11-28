@@ -83,6 +83,7 @@
 				{ "action": "shell", "resource": "which *", "effect": "allow" },
 				{ "action": "shell", "resource": "rtk which *", "effect": "allow" },
 				{ "action": "shell", "resource": "rtk gain *", "effect": "allow" },
+				{ "action": "shell", "resource": "rtk verify*", "effect": "allow" },
 			],
 		},
 		"sdlc-worker": {
@@ -145,6 +146,7 @@
 				{ "action": "shell", "resource": "which *", "effect": "allow" },
 				{ "action": "shell", "resource": "rtk which *", "effect": "allow" },
 				{ "action": "shell", "resource": "rtk gain *", "effect": "allow" },
+				{ "action": "shell", "resource": "rtk verify*", "effect": "allow" },
 			],
 		},
 		"pr-analyzer": {

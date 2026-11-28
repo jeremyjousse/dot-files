@@ -106,10 +106,13 @@ All implementations must conform strictly to the project's architecture contract
    - Write targeted tests for non-trivial/risky logic (branches, loops, edge-case parsers, state machines, security, transactions).
    - Avoid tests for trivial glue code.
    - Format modified code using standard tasks (`rtk mise run format` or repository formatter).
-6. **Implementation Disclosure & Terse Output**:
+6. **Living Documentation Synchronization (`AGENTS.md` & `README.md`)**:
+   - Whenever changes alter repository architecture, module boundaries, directory layout, `mise` tasks, CLI commands/flags, configuration keys, or public interfaces, update root `AGENTS.md`, root `README.md`, and any affected module `README.md` in the same change.
+   - Pure internal bugfixes, private refactors, or test-only changes whose contracts, architecture, and documentation surfaces are unchanged are exempt.
+7. **Implementation Disclosure & Terse Output**:
    - Conclude implementation replies with a 1–2 line summary of what was intentionally deferred and residual risk.
    - Adopt terse communication: answer first (`[thing] [action] [reason]`), drop conversational filler, preserve payloads and negations verbatim, and revert to full prose for security, irreversible actions, or clarifications.
-7. **No Direct Commits**:
+8. **No Direct Commits**:
    - Do NOT commit directly during development. Hand off to Stage 4 verification (`code-review`).
 
 ---
@@ -130,6 +133,7 @@ Before any commit is proposed (`code-review` skill):
    - Inspect changes using the `code-review` skill and `minimalist-engineering.instructions.md` standards.
    - Trace callers, callees, and contract blast radius using `rtk rg`.
    - Evaluate against the 6-step reuse ladder, safety floor, risky-path test coverage, and `shortcut:` convention upgrade triggers.
+   - Verify **Living Documentation Sync**: flag drift in root `AGENTS.md`, root `README.md`, or affected module `README.md` files when architecture, structure, `mise` tasks, CLI interfaces, or configuration keys change without corresponding doc updates (exempt pure internal changes with unchanged contracts).
    - Classify findings into three strict tiers: `[Must fix]`, `[Should fix]`, and `[Nice to have]`.
    - Output summary metrics (`Files Inspected`, `Diff Volume`, `Lean Potential`) and verdict (`Ready to Ship` | `Revisions Required` | `Blocked`).
 4. **Decision Gate & Pre-Commit Approval Rule (MANDATORY)**:

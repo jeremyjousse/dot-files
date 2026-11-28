@@ -1,0 +1,145 @@
+---
+name: repo-bootstrap
+description: Bootstrap a new repository or upgrade an existing repository (`svelte-static`, `tauri-svelte`, `swift-apple`, or pluggable stack profiles) with Oxc linting/formatting, unified `mise.toml` verification tasks, `.rtk/filters.toml`, GitHub workflows/labels, and synchronized `AGENTS.md` + `README.md` documentation.
+---
+
+# Repository Bootstrap & Upgrade Skill
+
+Standardize repositories on proven tooling, CI automation, and living documentation without rewriting legacy application source code during upgrades.
+
+---
+
+## Parameters
+
+- **`type`** (auto-detected if omitted, confirm with user):
+  - `svelte-static` — Svelte 5 + SvelteKit 2 (`@sveltejs/adapter-static`) + Tailwind CSS 4 + Vitest
+  - `tauri-svelte` — Tauri v2 (Rust workspace / `src-tauri`) + Svelte 5 frontend (`pnpm`)
+  - `swift-apple` — Swift 6 (iOS / iPadOS / macOS) with XcodeGen (`project.yml`), SwiftUI, and Swift Testing
+  - *(Extensible)* — Additional language profiles (e.g., `python-uv`, `rust-cli`, `go`) follow the same `references/<type>.md` pluggable contract on top of the Universal Baseline below.
+- **`mode`** (auto-detected):
+  - `bootstrap` — Greenfield repository with minimal or no stack configuration
+  - `upgrade` — Existing repository with partial or outdated tooling/docs
+
+---
+
+## Guardrails
+
+- **Clean Baseline Prerequisite (`upgrade` Mode)**: Verify the working tree is clean (`git status --porcelain` is empty) before applying an upgrade; if uncommitted changes exist, stash them first (`git stash push -u -m "pre-repo-bootstrap"`) so bulk formatting or tooling diffs never mix with WIP.
+- **No Legacy Code Refactoring in `upgrade` Mode**: NEVER restructure or rewrite existing application source code (`src/`, `crates/`, `Sources/`) to match the target architecture during an upgrade. Document target principles in `AGENTS.md` and `README.md` for future development, and report existing architectural gaps separately.
+- **Systematic Oxc Migration**: For JS/TS/Svelte repositories, always migrate Prettier and ESLint to `oxfmt` and `oxlint` (`--deny-warnings`).
+- **Non-Destructive Merges**: Preserve custom repo-specific `mise.toml` tasks, `AGENTS.md` domain context, and `README.md` product details; merge additions cleanly.
+- **No Copy-Paste Identifiers**: Derive project name, bundle ID, binary name, and paths from the target repository (`package.json`, `Cargo.toml`, `project.yml`, `tauri.conf.json`)—never hardcode another app's identifiers.
+- **No Direct Commits**: Follow SDLC Stage 4; never run `git commit` without explicit user approval.
+
+---
+
+## Phase 1: Discovery & Audit Matrix (Read-Only)
+
+1. **Detect `type` and `mode`**:
+   - Inspect root and workspace files (`package.json`, `svelte.config.*`, `Cargo.toml`, `src-tauri/`, `tauri.conf.json`, `project.yml`, `Package.swift`, `*.xcodeproj`).
+   - Check existing baseline, tooling, and docs: `.editorconfig`, `.gitignore`, `mise.toml`, `.oxlintrc*`, `.oxfmtrc*`, `.prettierrc*`, `.eslintrc*`, `AGENTS.md`, `README.md`, `.rtk/filters.toml`, `.github/`, `.releaserc*`, `commitlint.config.*`, `.husky/`.
+   - If linked to GitHub, inspect remote metadata and labels (`rtk gh repo view`, `rtk gh label list`).
+2. **Output Gap Matrix**:
+   Report each area as `OK` | `Update` | `Migrate` | `Missing`:
+   - Baseline hygiene (`.editorconfig`, `.gitignore`, clean working tree)
+   - Task runner (`mise.toml`: `verify`, `lint`, `format`, `format:check`, `check`/`typecheck`, `test`, `build`, `generate` for Swift)
+   - Linter & formatter (`oxlint` + `oxfmt`, Rust `clippy`/`rustfmt`, or Swift conformance + `xcrun swift-format`)
+   - RTK filters (`.rtk/filters.toml`)
+   - GitHub automation (`sync-labels.yml`, `PULL_REQUEST_TEMPLATE.md`, grouped `dependabot.yml`, stack CI via `jdx/mise-action`, optional `release.yml`)
+   - Living docs (`AGENTS.md`, `README.md`, affected module `README.md`)
+
+---
+
+## Phase 2: Confirmation Gate (Mandatory)
+
+1. Present the concrete list of files to create, update, migrate, or remove.
+2. Ask `<= 3` focused questions only for genuine ambiguities (e.g., enable `semantic-release`?, GitHub Pages vs desktop release?, strict vs lean architecture rules for new code?).
+3. **STOP AND WAIT** for explicit user confirmation before editing or installing packages.
+
+---
+
+## Phase 3: Apply Universal Baseline & Stack Profile
+
+Load the pluggable profile matching `type`:
+
+- [`references/svelte-static.md`](./references/svelte-static.md)
+- [`references/tauri-svelte.md`](./references/tauri-svelte.md)
+- [`references/swift-apple.md`](./references/swift-apple.md)
+
+### 1. Editor & Git Baseline (`.editorconfig` & `.gitignore`)
+
+- Ensure `.editorconfig` defines `root = true`, UTF-8, LF line endings, final newline, trim trailing whitespace, and indent rules matching `.oxfmtrc.json` / language conventions.
+- Ensure `.gitignore` covers OS/editor artifacts (`.DS_Store`), environment files (`.env`, `.env.*`, `!.env.example`), build/cache outputs (`node_modules/`, `dist/`, `build/`, `.svelte-kit/`, `target/`, `.build/`, `DerivedData/`), and generated `.xcodeproj` when `project.yml` is the source of truth.
+
+### 2. Unified `mise.toml` Contract
+
+Ensure `mise.toml` pins toolchains under `[tools]` and exposes the standard tasks expected by SDLC verification (`rtk mise run verify`):
+
+- `verify`: runs `format:check`, `lint`, `check` (alias `typecheck`), `test` (plus `generate` / `build` when required by the profile). Sequence dependent build/test tasks (e.g., `wait_for`) so parallel Cargo or `.svelte-kit` tasks never contend on locks.
+- `lint`, `format`, `format:check`, `check` (`alias = "typecheck"`), `test`, `build`.
+- Keep any existing project-specific tasks (e.g., `sqlx_prepare`, `migrate:*`, `dev:*`) intact.
+
+### 3. Systematic Oxc Migration (`svelte-static`, `tauri-svelte`)
+
+1. Add/update `oxlint` and `oxfmt` in `devDependencies` via `pnpm`, and pin `"packageManager"` in `package.json` with `.npmrc` supply-chain defaults (`ignore-scripts=true` or pnpm policy).
+2. Create `.oxlintrc.json` (with `--deny-warnings` enforcement and keeping `typescript/no-explicit-any` active on production Svelte/TS files) and `.oxfmtrc.json` per the stack profile.
+3. Update `package.json` scripts (`lint`, `format`, `format:check`).
+4. Remove legacy `.prettierrc*`, `.prettierignore`, `.eslintrc*`, `eslint.config.*`, and obsolete Prettier/ESLint packages from `package.json` once migrated.
+
+### 4. RTK Filters (`.rtk/filters.toml`)
+
+- Create or update `.rtk/filters.toml` using the self-contained TOML filter blocks and inline `[[tests.*]]` assertions from the selected `references/<type>.md` profile.
+- Validate filter definitions with `rtk verify`.
+
+### 5. GitHub Automation (`.github/`)
+
+- **Standardize CI on `jdx/mise-action`**: Workflows must run `jdx/mise-action` and invoke `mise run ...` tasks directly rather than duplicating toolchains and raw check commands in YAML.
+- **Workflow Guardrails**: Set explicit top-level `permissions` (least privilege, e.g., `contents: read`), `concurrency` (`cancel-in-progress: true` on PR workflows; `false` on deploy/release), and `timeout-minutes` on every job.
+- **Labels Sync (No Duplication)**: Create `.github/workflows/sync-labels.yml` calling the centralized reusable workflow instead of duplicating `labels.yml`:
+
+  ```yaml
+  name: Sync labels
+  on:
+    workflow_dispatch:
+
+  permissions:
+    contents: read
+    issues: write
+
+  jobs:
+    sync-labels:
+      uses: jeremyjousse/.github/.github/workflows/label-synch.yml@main
+  ```
+
+- **PR Template**: Create `.github/PULL_REQUEST_TEMPLATE.md` (with architecture conformance checklist for `swift-apple` or `tauri-svelte` when relevant).
+- **Dependabot**: Create `.github/dependabot.yml` covering `github-actions` plus the stack ecosystem (`npm`, `cargo`, `swift`) with `groups:` configured to bundle minor/patch bumps and avoid PR storms.
+- **CI & Release Workflows**: Add stack PR verification workflow (`pull_request.yml` / `pr-review.yml`), deploy workflow (`main.yml` for static pages if applicable), and `release.yml` (`semantic-release`) + `commitlint`/`.husky` when opted in.
+
+---
+
+## Phase 4: Mandatory Documentation (`AGENTS.md` + `README.md`)
+
+Always create or update both files in every `bootstrap` and `upgrade` run:
+
+1. **`AGENTS.md`**:
+   - **Project Overview & Stack**: Concise summary of app purpose, platforms, and frameworks.
+   - **Target Architecture & Boundaries**: Embed the profile's target architecture rules (layer separation, state management, security/HIG/IPC rules). In `upgrade` mode, add a **Legacy Coexistence Rule**: existing source files remain untouched for now, and all new or modified features must follow the target architecture.
+   - **Quality Commands**: Exact `rtk mise run ...` commands (`verify`, `lint`, `format:check`, `format`, `check`, `test`, `build`, `generate`).
+   - **Project Synchronization Gate**: Generation steps required after file/schema/IPC changes (e.g., `rtk mise run generate` for XcodeGen or `tauri-specta`).
+   - **RTK & SDLC Rules**: Reference `.rtk/filters.toml`, `@RTK.md`, `sdlc-framework.instructions.md`, and `minimalist-engineering.instructions.md`.
+   - **Living Documentation Rules**: Require root `AGENTS.md`, root `README.md`, and affected module `README.md` updates whenever architecture, modules, `mise` tasks, CLI/config, or public interfaces change (exempting pure internal bugfixes/refactors/tests with unchanged contracts).
+
+2. **`README.md`**:
+   - Ensure `README.md` accurately documents project purpose, tech stack, prerequisites (`mise`, `pnpm`, Rust/Tauri, XcodeGen), quick start / setup, available `mise run` tasks, directory structure, and high-level architecture principles for human contributors.
+
+---
+
+## Phase 5: Verification & Pre-Commit Gate
+
+1. Run `rtk verify` (when `.rtk/filters.toml` is present).
+2. Run `rtk mise run verify` (and `rtk mise run generate` for `swift-apple`).
+3. In `upgrade` mode, summarize any pre-existing architectural drift found in source code as informational notes or suggested follow-up GitHub issues (never modify that code).
+4. Present `rtk git status`, changed files, and a proposed Conventional Commit plan. When Prettier -> `oxfmt` migration reformats existing source files, propose **two isolated commits** (never commit directly):
+   1. `chore(repo): standardize tooling, CI, and documentation` (config, CI, `AGENTS.md`, `README.md`)
+   2. `style(repo): reformat codebase with oxfmt` (formatting-only diff; optionally record its SHA in `.git-blame-ignore-revs`)
+   **Wait for explicit user approval** before any `git commit`.

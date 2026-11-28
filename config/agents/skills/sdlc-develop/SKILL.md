@@ -25,17 +25,23 @@ Use this skill when implementing an approved GitHub issue under Stage 2 (Strict 
    - NEVER run `git checkout -b` or `git worktree add` until the user explicitly confirms.
 4. **Branch Isolation & Status Transition**:
    - **Default (Standard Branch)**:
+
      ```bash
      git checkout -b <branch-name>
      ```
+
    - **Opt-in (Worktree Isolation)** when explicitly requested:
+
      ```bash
      git worktree add .worktrees/<branch-name> -b <branch-name>
      ```
+
    - Immediately transition the GitHub issue label:
+
      ```bash
      gh issue edit <issue-id> --remove-label "Status: To do :computer:" --add-label "Status: In progress :construction:"
      ```
+
      *(If the repository uses the emoji variant `Status: To do 💻`, remove that label instead.)*
 
 ---
@@ -53,6 +59,8 @@ Use this skill when implementing an approved GitHub issue under Stage 2 (Strict 
    - Traverse the 6-step reuse ladder (`minimalist-engineering.instructions.md`), uphold the safety floor, and document deliberate limits with `// shortcut: <limit>, <upgrade trigger>`.
    - Add or update targeted tests for non-trivial/risky logic (unless `AGENTS.md` exempts automated tests).
    - Route supported terminal commands through `rtk` (`rtk git *`, `rtk mise *`, `rtk cargo *`, `rtk pnpm *`, `rtk rg *`).
-5. **Handoff to Verification**:
+5. **Living Documentation Sync (`AGENTS.md` & `README.md`)**:
+   - Whenever implementation changes architecture boundaries, directory structure, `mise` tasks, CLI commands/flags, configuration keys, or public interfaces, update root `AGENTS.md`, root `README.md`, and any affected module `README.md` in the same change (exempt pure internal bugfixes, private refactors, or test-only changes with unchanged contracts).
+6. **Handoff to Verification**:
    - Do NOT run `git commit` directly.
    - Conclude with the Skipped & Deferred disclosure and hand off to Stage 4 verification (`code-review` skill).
