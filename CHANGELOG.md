@@ -1,3 +1,10 @@
+# [0.42.0](https://github.com/jeremyjousse/dot-files/compare/v0.41.0...v0.42.0) (2026-11-29)
+
+
+### Features
+
+* **ai:** enrich PR bodies and add multi-line commit proposals with semver triggers ([620d5d0](https://github.com/jeremyjousse/dot-files/commit/620d5d0bb7e9909056e56e6454e931dadd025c65))
+
 # [0.41.0](https://github.com/jeremyjousse/dot-files/compare/v0.40.0...v0.41.0) (2026-11-28)
 
 
