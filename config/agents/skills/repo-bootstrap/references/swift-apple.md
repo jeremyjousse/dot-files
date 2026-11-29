@@ -260,10 +260,9 @@ expected = "xcodebuild: tests passed (** TEST SUCCEEDED **)"
 
 ---
 
-## 6. GitHub CI & PR Template (`.github/`)
+## 6. GitHub CI (`.github/`)
 
 - **`workflows/pr-review.yml`**:
   - Top-level `permissions: contents: read`, `concurrency: { group: pr-${{ github.head_ref }}, cancel-in-progress: true }`.
   - **Job 1 — `architecture-conformance` (`runs-on: ubuntu-latest`, `timeout-minutes: 10`)**: runs `bash scripts/check-architecture.sh` (fast & free).
   - **Job 2 — `build-and-test` (`runs-on: macos-latest`, `timeout-minutes: 30`)**: add `paths-ignore: ['**/*.md', 'docs/**']` on workflow triggers/job filters to avoid macOS runner spend on docs-only PRs; setup via `jdx/mise-action` + cache `.build/SourcePackages` -> pass `-clonedSourcePackagesDirPath .build/SourcePackages` -> `mise run build` -> `mise run test:unit`.
-- **`PULL_REQUEST_TEMPLATE.md`**: include the Clean Architecture conformance checkboxes (`Domain` purity, no `@Model` in Domain, Presentation via Domain/Use Cases, Initializer Injection, `async/await`, PascalCase) and Layer Checklist (`App`, `Domain`, `Data`, `Presentation`).

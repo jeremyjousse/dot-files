@@ -45,7 +45,7 @@ Standardize repositories on proven tooling, CI automation, and living documentat
    - Task runner (`mise.toml`: `verify`, `lint`, `format`, `format:check`, `check`/`typecheck`, `test`, `build`, `generate` for Swift)
    - Linter & formatter (`oxlint` + `oxfmt`, Rust `clippy`/`rustfmt`, or Swift conformance + `xcrun swift-format`)
    - RTK filters (`.rtk/filters.toml`)
-   - GitHub automation (`sync-labels.yml`, `PULL_REQUEST_TEMPLATE.md`, grouped `dependabot.yml`, stack CI via `jdx/mise-action`, optional `release.yml`)
+   - GitHub automation (`sync-labels.yml`, grouped `dependabot.yml`, stack CI via `jdx/mise-action`, optional `release.yml`)
    - Living docs (`AGENTS.md`, `README.md`, affected module `README.md`)
 
 ---
@@ -111,7 +111,6 @@ Ensure `mise.toml` pins toolchains under `[tools]` and exposes the standard task
       uses: jeremyjousse/.github/.github/workflows/label-synch.yml@main
   ```
 
-- **PR Template**: Create `.github/PULL_REQUEST_TEMPLATE.md` (with architecture conformance checklist for `swift-apple` or `tauri-svelte` when relevant).
 - **Dependabot**: Create `.github/dependabot.yml` covering `github-actions` plus the stack ecosystem (`npm`, `cargo`, `swift`) with `groups:` configured to bundle minor/patch bumps and avoid PR storms.
 - **CI & Release Workflows**: Add stack PR verification workflow (`pull_request.yml` / `pr-review.yml`), deploy workflow (`main.yml` for static pages if applicable), and `release.yml` (`semantic-release`) + `commitlint`/`.husky` when opted in.
 

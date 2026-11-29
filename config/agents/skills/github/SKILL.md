@@ -143,8 +143,8 @@ Standard status and type labels:
 
 ### Creating a Pull Request
 
-- Create the PR with Conventional Commit title and issue reference. If `.github/PULL_REQUEST_TEMPLATE.md` exists, GitHub
-  CLI will leverage it:
+- Create the PR with Conventional Commit title and issue reference using plain prose or bullet points—NEVER include
+  Markdown checkboxes (`- [ ]` / `- [x]`) in `gh pr create` bodies:
 
   ```bash
   gh pr create --title "<type>(<scope>): <summary>" --body "$(cat <<'EOF'

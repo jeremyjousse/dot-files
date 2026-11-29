@@ -154,7 +154,7 @@ Before any commit is proposed (`code-review` skill):
 
 1. **Push Branch & Create Pull Request (`sdlc-pr` skill)**:
    - Push branch: `git push -u origin HEAD`.
-   - Check for `.github/PULL_REQUEST_TEMPLATE.md`, create PR referencing the issue (`Closes #<id>`), and return PR URL.
+   - Create PR referencing the issue (`Closes #<id>`) using plain prose or bullet points—NEVER include Markdown checkboxes (`- [ ]` / `- [x]`) or PR template checklists—and return PR URL.
    - Inspect CI status: `rtk gh pr checks` and `rtk gh pr status` (or `rtk gh repo view` for repo inspection).
 2. **PR Review Feedback Loop (`review-pr` skill)**:
    - Fetch review threads via GraphQL.
