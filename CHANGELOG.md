@@ -1,3 +1,10 @@
+# [0.43.0](https://github.com/jeremyjousse/dot-files/compare/v0.42.0...v0.43.0) (2026-11-29)
+
+
+### Features
+
+* **ai:** add GitHub merge settings and default-branch ruleset to repo-bootstrap ([a5b2f22](https://github.com/jeremyjousse/dot-files/commit/a5b2f220a09c547503763f5d6b09aa6ccd8872ea))
+
 # [0.42.0](https://github.com/jeremyjousse/dot-files/compare/v0.41.0...v0.42.0) (2026-11-29)
 
 
