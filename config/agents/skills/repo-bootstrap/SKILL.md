@@ -1,6 +1,6 @@
 ---
 name: repo-bootstrap
-description: Bootstrap a new repository or upgrade an existing repository (`svelte-static`, `tauri-svelte`, `swift-apple`, or pluggable stack profiles) with Oxc linting/formatting, unified `mise.toml` verification tasks, `.rtk/filters.toml`, GitHub workflows/labels, and synchronized `AGENTS.md` + `README.md` documentation.
+description: Bootstrap a new repository or upgrade an existing repository (`svelte-static`, `tauri-svelte`, `swift-apple`, or pluggable stack profiles) with Oxc linting/formatting, unified `mise.toml` verification tasks, `.rtk/filters.toml`, GitHub workflows/labels/settings/rulesets, and synchronized `AGENTS.md` + `README.md` documentation.
 ---
 
 # Repository Bootstrap & Upgrade Skill
@@ -38,21 +38,27 @@ Standardize repositories on proven tooling, CI automation, and living documentat
 1. **Detect `type` and `mode`**:
    - Inspect root and workspace files (`package.json`, `svelte.config.*`, `Cargo.toml`, `src-tauri/`, `tauri.conf.json`, `project.yml`, `Package.swift`, `*.xcodeproj`).
    - Check existing baseline, tooling, and docs: `.editorconfig`, `.gitignore`, `mise.toml`, `.oxlintrc*`, `.oxfmtrc*`, `.prettierrc*`, `.eslintrc*`, `AGENTS.md`, `README.md`, `.rtk/filters.toml`, `.github/`, `.releaserc*`, `commitlint.config.*`, `.husky/`.
-   - If linked to GitHub, inspect remote metadata and labels (`rtk gh repo view`, `rtk gh label list`).
+   - Check if a GitHub remote is configured (`git remote -v`). If linked to GitHub, dynamically resolve `{owner}/{repo}` from the target remote via `gh repo view --json nameWithOwner --jq '.nameWithOwner'` (never hardcode `jeremyjousse/<repo>`), then inspect:
+     - Labels: `rtk gh label list`.
+     - Repository merge settings: `gh repo view --json nameWithOwner,deleteBranchOnMerge,squashMergeAllowed,isPrivate` and `gh api repos/{owner}/{repo} --jq '{delete_branch_on_merge, allow_squash_merge, allow_auto_merge, private}'` (note: `gh repo view` exposes `deleteBranchOnMerge` and `squashMergeAllowed`, while `allow_auto_merge` / `autoMergeAllowed` is returned by the REST API endpoint).
+     - Existing rulesets: `gh api repos/{owner}/{repo}/rulesets` (check for a `branch` ruleset targeting `~DEFAULT_BRANCH`). If rulesets return `403`/`404` on a private repository (GitHub Free limitation), record the warning rather than failing discovery.
+   - If no GitHub remote is configured, note GitHub settings and rulesets as `Skipped (no GitHub remote)`.
 2. **Output Gap Matrix**:
-   Report each area as `OK` | `Update` | `Migrate` | `Missing`:
+   Report each area as `OK` | `Update` | `Migrate` | `Missing` | `Skipped`:
    - Baseline hygiene (`.editorconfig`, `.gitignore`, clean working tree)
    - Task runner (`mise.toml`: `verify`, `lint`, `format`, `format:check`, `check`/`typecheck`, `test`, `build`, `generate` for Swift)
    - Linter & formatter (`oxlint` + `oxfmt`, Rust `clippy`/`rustfmt`, or Swift conformance + `xcrun swift-format`)
    - RTK filters (`.rtk/filters.toml`)
    - GitHub automation (`sync-labels.yml`, grouped `dependabot.yml`, stack CI via `jdx/mise-action`, optional `release.yml`)
+   - GitHub repository settings (`delete_branch_on_merge`, `allow_squash_merge`, `allow_auto_merge`)
+   - Default-branch ruleset (`~DEFAULT_BRANCH`: `deletion`, `non_fast_forward`, `pull_request` with `0` approvals, `required_status_checks`, admin bypass)
    - Living docs (`AGENTS.md`, `README.md`, affected module `README.md`)
 
 ---
 
 ## Phase 2: Confirmation Gate (Mandatory)
 
-1. Present the concrete list of files to create, update, migrate, or remove.
+1. Present the concrete list of files to create, update, migrate, or remove, together with planned GitHub repository merge settings (`delete_branch_on_merge`, `allow_squash_merge`, `allow_auto_merge`) and default-branch ruleset (`~DEFAULT_BRANCH`) changes (or note why they will be skipped, e.g., missing remote or GitHub Free private-repo limitation).
 2. Ask `<= 3` focused questions only for genuine ambiguities (e.g., enable `semantic-release`?, GitHub Pages vs desktop release?, strict vs lean architecture rules for new code?).
 3. **STOP AND WAIT** for explicit user confirmation before editing or installing packages.
 
@@ -113,6 +119,80 @@ Ensure `mise.toml` pins toolchains under `[tools]` and exposes the standard task
 
 - **Dependabot**: Create `.github/dependabot.yml` covering `github-actions` plus the stack ecosystem (`npm`, `cargo`, `swift`) with `groups:` configured to bundle minor/patch bumps and avoid PR storms.
 - **CI & Release Workflows**: Add stack PR verification workflow (`pull_request.yml` / `pr-review.yml`), deploy workflow (`main.yml` for static pages if applicable), and `release.yml` (`semantic-release`) + `commitlint`/`.husky` when opted in.
+
+### 6. GitHub Repository Settings & Default-Branch Ruleset
+
+Run these steps idempotently in both `bootstrap` and `upgrade` modes after `.github/workflows/` are in place:
+
+1. **Resolve Remote Dynamically**:
+   - Resolve `{owner}/{repo}` from the target GitHub remote via `gh repo view --json nameWithOwner --jq '.nameWithOwner'` (never hardcode `jeremyjousse/<repo>`).
+   - If no GitHub remote is configured, emit a warning and skip repository settings and ruleset configuration without failing the run.
+
+2. **Apply Merge Settings**:
+   - Enable auto-delete on merge, squash merge, and auto-merge:
+
+     ```bash
+     gh repo edit <owner>/<repo> --delete-branch-on-merge --enable-squash-merge --enable-auto-merge
+     ```
+
+   - Do **NOT** pass `--enable-merge-commit=false` or `--enable-rebase-merge=false`.
+   - If `--enable-auto-merge` is rejected on a private repository due to GitHub Free plan limits, apply the supported flags (`gh repo edit <owner>/<repo> --delete-branch-on-merge --enable-squash-merge`), emit a clear warning about the GitHub Free private-repo limitation, and continue.
+
+3. **Create or Idempotently Update Default-Branch Ruleset (`~DEFAULT_BRANCH`)**:
+   - Determine the required CI check `context` from `.github/workflows/` (the job running `verify` / PR verification checks: use the job's `name:` field if set, otherwise its job key under `jobs:`).
+   - Query `gh api repos/{owner}/{repo}/rulesets`:
+     - If a ruleset already exists with `name == "Default branch protection"` (or targeting `~DEFAULT_BRANCH` with `target == "branch"`), update it in place via `gh api --method PUT repos/{owner}/{repo}/rulesets/<ruleset-id> --input -` so re-runs never create duplicates.
+     - Otherwise, create it via `gh api --method POST repos/{owner}/{repo}/rulesets --input -`.
+   - Payload (`~DEFAULT_BRANCH`, deletion & force-push protection, PR required with `0` approvals, required `verify` CI check, repository admins in `bypass_actors`):
+
+     ```json
+     {
+       "name": "Default branch protection",
+       "target": "branch",
+       "enforcement": "active",
+       "conditions": {
+         "ref_name": {
+           "include": ["~DEFAULT_BRANCH"],
+           "exclude": []
+         }
+       },
+       "bypass_actors": [
+         {
+           "actor_id": 5,
+           "actor_type": "RepositoryRole",
+           "bypass_mode": "always"
+         }
+       ],
+       "rules": [
+         { "type": "deletion" },
+         { "type": "non_fast_forward" },
+         {
+           "type": "pull_request",
+           "parameters": {
+             "required_approving_review_count": 0,
+             "dismiss_stale_reviews_on_push": false,
+             "require_code_owner_review": false,
+             "require_last_push_approval": false,
+             "required_review_thread_resolution": false
+           }
+         },
+         {
+           "type": "required_status_checks",
+           "parameters": {
+             "strict_required_status_checks_policy": false,
+             "do_not_enforce_on_create": false,
+             "required_status_checks": [
+               {
+                 "context": "<verify-ci-check-context>"
+               }
+             ]
+           }
+         }
+       ]
+     }
+     ```
+
+   - **GitHub Free Private-Repo Fallback**: If the repository is private and `gh api repos/{owner}/{repo}/rulesets` fails with a GitHub Free plan limitation (`403` / `404` / `422` upgrade-required response), emit a clear warning explaining the GitHub Free private-repo limitation and skip the unsupported ruleset without failing the run.
 
 ---
 
