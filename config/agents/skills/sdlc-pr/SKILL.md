@@ -13,6 +13,7 @@ Use this skill to push a completed development branch, create a Pull Request lin
 
 - **No Direct Merge**: NEVER run `gh pr merge`. Merging is strictly reserved for human action once checks pass.
 - **No Uncommitted Changes**: Ensure the working tree is clean before pushing or opening a PR.
+- **No PR Checkboxes**: NEVER include Markdown checkboxes (`- [ ]` / `- [x]`) in PR descriptions, even if `.github/PULL_REQUEST_TEMPLATE.md` exists in the target repository; use plain prose or bullet points instead.
 
 ---
 
@@ -36,7 +37,7 @@ Use this skill to push a completed development branch, create a Pull Request lin
    ```
 
 3. **Create Pull Request**:
-   - If `.github/PULL_REQUEST_TEMPLATE.md` (or `.github/PULL_REQUEST_TEMPLATE/`) exists, populate its sections; otherwise use the standard body:
+   - NEVER include Markdown checkboxes (`- [ ]` / `- [x]`) in PR bodies, even if `.github/PULL_REQUEST_TEMPLATE.md` (or `.github/PULL_REQUEST_TEMPLATE/`) exists in the target repository; use plain prose or bullet points with the standard body:
 
      ```bash
      gh pr create --title "<type>(<scope>): <summary>" --body-file - <<'EOF'
