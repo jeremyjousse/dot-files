@@ -116,8 +116,11 @@ Standard status and type labels:
 ### Commit Validation Rule (NEVER commit directly)
 
 - DO NOT commit directly or automatically after code modifications or tests.
-- Present `git status` and the list of modified/added files so the user has time to personally inspect them.
-- Propose the conventional commit message (`feat: ...`, `fix: ...`, `refactor: ...`).
+- Present `rtk git status` and the list of modified/added/deleted files so the user has time to inspect them.
+- State the expected semver impact (`none` | `patch` | `minor` | `major`) and propose a ready-to-run `git commit -F - <<'EOF'` Conventional Commit block (without any AI `Co-authored-by` trailer unless explicitly requested):
+  - **Header**: `<type>(<scope>): <precise summary>` (use `<type>(<scope>)!: <precise summary>` when a major version migration is required).
+  - **Body**: A blank line followed by a multi-line explanation of what changed, why, and caller/config impact.
+  - **Breaking Change Footer**: Whenever a major version migration is needed, include both `!` in the header AND a `BREAKING CHANGE: <migration details>` footer (`@semantic-release/commit-analyzer` compatibility).
 - **Wait for the user's explicit approval of the files and proposed commit message** before executing `git commit`.
 
 ---
@@ -126,15 +129,16 @@ Standard status and type labels:
 
 ### Pre-PR Checklist
 
-1. Inspect git status and stage only relevant files:
+1. Inspect repository/base branch, branch commits, diff summary, and issue context:
 
    ```bash
    rtk git status
-   rtk git diff
-   rtk git log --oneline -5
+   rtk git log <base>..HEAD
+   rtk git diff <base>...HEAD --stat
+   rtk gh issue view <issue_number>
    ```
 
-2. Verify quality and tests (run `rtk mise run verify` or commands in `AGENTS.md`).
+2. Verify quality and tests (run `rtk mise run verify` or commands in `AGENTS.md`) and check commits for breaking changes or semver impact.
 3. Push current branch to remote (only after explicit user confirmation):
 
    ```bash
@@ -143,20 +147,31 @@ Standard status and type labels:
 
 ### Creating a Pull Request
 
-- Create the PR with Conventional Commit title and issue reference using plain prose or bullet points—NEVER include
-  Markdown checkboxes (`- [ ]` / `- [x]`) in `gh pr create` bodies:
+- Create the PR with a Conventional Commit title, issue reference, and structured plain prose/bullet sections via `--body-file - <<'EOF'`—list only covered items, omit uncovered ones, and NEVER include Markdown checkboxes (`- [ ]` / `- [x]`):
 
   ```bash
-  gh pr create --title "<type>(<scope>): <summary>" --body "$(cat <<'EOF'
-  ## Summary
-  - Brief description of the changes
+  gh pr create --title "<type>(<scope>): <summary>" --body-file - <<'EOF'
+  ## Context
+  <Why this change exists, grounded in the issue and commits>
+
+  ## What Was Built
+  - <Concrete change or implementation detail>
+
+  ## Breaking Changes & Semver Impact
+  <Expected semver bump (none | patch | minor | major) and migration notes, or "None (no breaking changes)">
+
+  ## Verification
+  - <Only checks/commands actually executed and their outcome>
+
+  ## Files Changed
+  - `<path>`: <concise summary of change>
 
   ## Related Issue / US
   Closes #<issue_number>
   EOF
-  )"
   ```
 
+- **Post-create validation**: Verify immediately that the PR body is non-empty (`rtk gh pr view --json url,body`); if empty or incomplete, repair via `gh pr edit --body-file - <<'EOF'`.
 - **Title conventions**: Match Conventional Commits (`feat: ...`, `fix: ...`, `refactor: ...`).
 - **Return the PR URL** to the user upon creation.
 

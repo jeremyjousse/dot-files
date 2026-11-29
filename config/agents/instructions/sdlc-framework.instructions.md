@@ -141,7 +141,7 @@ Before any commit is proposed (`code-review` skill):
    - **Bypass Exception**: The developer may explicitly bypass blocking findings by providing a stated technical rationale, which must be documented in the review summary.
    - If verdict is `Ready to Ship` (or explicitly bypassed) and uncommitted changes exist:
      - Present `git status` with the list of changed files.
-     - Propose a Conventional Commit message (`feat: ...`, `fix: ...`, `chore: ...`, `refactor: ...`, `test: ...`).
+     - State the expected semver impact (`none` | `patch` | `minor` | `major`) and propose a ready-to-run `git commit -F - <<'EOF'` Conventional Commit message containing `<type>(<scope>): <precise summary>`, a detailed multi-line body (what changed, why, caller/config impact), and—whenever a major version migration is needed—both `!` in the header and a `BREAKING CHANGE:` footer (`@semantic-release/commit-analyzer` compatibility).
      - **Wait for explicit user approval** before running `git commit`.
      - **Authorship and Attribution (ALL HARNESSES)**: Do NOT add `Co-authored-by` or any other
        authorship/attribution trailer naming an AI assistant, model, or harness unless the user explicitly
@@ -153,8 +153,10 @@ Before any commit is proposed (`code-review` skill):
 ## Stage 5: Pull Request & Merge Gate
 
 1. **Push Branch & Create Pull Request (`sdlc-pr` skill)**:
+   - Gather pre-PR context before creating the PR: inspect base branch, `rtk git log <base>..HEAD`, `rtk git diff <base>...HEAD --stat`, `rtk gh issue view <issue-id>`, and verification/breaking-change context.
    - Push branch: `git push -u origin HEAD`.
-   - Create PR referencing the issue (`Closes #<id>`) using plain prose or bullet points—NEVER include Markdown checkboxes (`- [ ]` / `- [x]`) or PR template checklists—and return PR URL.
+   - Create PR via `--body-file - <<'EOF'` referencing the issue (`Closes #<id>`) with non-empty structured plain prose/bullet sections (`## Context`, `## What Was Built`, `## Breaking Changes & Semver Impact`, `## Verification`, `## Files Changed`, `## Related Issue / US`), listing only covered items and omitting uncovered ones—NEVER include Markdown checkboxes (`- [ ]` / `- [x]`) or PR template checklists.
+   - Verify post-create via `rtk gh pr view --json url,body` (repairing with `gh pr edit --body-file -` if empty) and return the PR URL.
    - Inspect CI status: `rtk gh pr checks` and `rtk gh pr status` (or `rtk gh repo view` for repo inspection).
 2. **PR Review Feedback Loop (`review-pr` skill)**:
    - Fetch review threads via GraphQL.

@@ -122,9 +122,32 @@ Whenever new configuration files or directories are introduced under `config/`:
 
 ## Git & Commit Conventions
 
-- **Conventional Commits**: Commit messages must follow Conventional Commits format, enforced via Husky and commitlint.
-  - Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `style`.
+- **Conventional Commits**: Commit messages must follow Conventional Commits format, enforced via Husky and
+  `commitlint.config.js` (`@commitlint/config-conventional` with `body-max-line-length` and `footer-max-line-length`
+  disabled), and consumed by `@semantic-release/commit-analyzer` in `.releaserc.json`.
+  - Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `style` (`fix`/`perf` -> `patch`, `feat` -> `minor`, breaking
+    changes -> `major`, other non-breaking types -> `none`).
   - Recommended scopes: `opencode`, `zsh`, `git`, `nvim`, `ghostty`, `alacritty`, `brew`, `install`, `scripts`.
-  - Example: `feat(opencode): introduce centralized agents and commands`
-- **Pre-Commit Gate**: Agents must **NEVER** commit directly. Always propose the commit message and require explicit
-  human approval before executing `git commit`.
+  - **Multi-line Bodies**: After `<type>(<scope>): <precise summary>`, leave a blank line and include a multi-line body
+    explaining what changed, why, and caller/config impact (`git commit -F - <<'EOF'`).
+  - **Breaking Changes**: Whenever a major version migration is needed, include **both** `!` in the header
+    (`<type>(<scope>)!: <summary>`) AND a `BREAKING CHANGE: <migration details>` footer so
+    `@semantic-release/commit-analyzer` triggers a major release.
+  - Example:
+
+    ```text
+    feat(opencode): introduce centralized agents and commands
+
+    What changed:
+    - Move shared skills and instructions under config/agents/
+
+    Why:
+    - Keep one source of truth across OpenCode, Pi, and Copilot CLI
+
+    Impact:
+    - Existing symlinks require re-running bootstrap.sh
+    ```
+
+- **Pre-Commit Gate**: Agents must **NEVER** commit directly. Always propose the full multi-line commit message
+  (with expected semver impact and without AI `Co-authored-by` trailers) and require explicit human approval before
+  executing `git commit`.

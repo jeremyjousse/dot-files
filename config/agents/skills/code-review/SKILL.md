@@ -109,5 +109,26 @@ End the review with a concise metrics block:
    - If the working tree is clean (ad-hoc review of a commit/ref), conclude here.
    - If uncommitted changes exist and verdict is `Ready to Ship` (or bypassed):
      1. List modified, untracked, and deleted files.
-     2. Propose a Conventional Commit message (`feat`, `fix`, `chore`, `refactor`, `test`) without any AI `Co-authored-by` trailer unless explicitly requested.
-     3. **STOP AND WAIT** for explicit user approval before running `git commit`.
+     2. State the expected semver impact (`none` | `patch` | `minor` | `major`) under `@semantic-release/commit-analyzer` rules (`fix`/`perf` -> `patch`, `feat` -> `minor`, `!` + `BREAKING CHANGE:` -> `major`, other types without breaking changes -> `none`).
+     3. Propose a ready-to-run Conventional Commit command via `git commit -F - <<'EOF'` (without any AI `Co-authored-by` or attribution trailer unless explicitly requested) containing:
+        - **Header**: `<type>(<scope>): <precise summary>` (use `<type>(<scope>)!: <precise summary>` when a major version migration is needed).
+        - **Body**: A blank line followed by a detailed multi-line explanation covering **what changed**, **why**, and **caller/config impact**.
+        - **Breaking Change Footer** (when `major` semver impact applies): Include **both** `!` in the header AND a `BREAKING CHANGE: <migration details>` footer for `@semantic-release/commit-analyzer` compatibility.
+
+        ```bash
+        git commit -F - <<'EOF'
+        <type>(<scope>): <precise summary>
+
+        What changed:
+        - <concise description of changes>
+
+        Why:
+        - <motivation / issue context>
+
+        Impact:
+        - <caller, configuration, or operational impact>
+        EOF
+        ```
+
+        *(For breaking changes, append `\n\nBREAKING CHANGE: <migration steps and affected contracts>` and append `!` before `:` in the header.)*
+     4. **STOP AND WAIT** for explicit user approval before running `git commit`.
