@@ -58,6 +58,7 @@ Use this skill when implementing an approved GitHub issue under Stage 2 (Strict 
 4. **Minimalist Engineering & Testing**:
    - Traverse the 6-step reuse ladder (`minimalist-engineering.instructions.md`), uphold the safety floor, and document deliberate limits with `// shortcut: <limit>, <upgrade trigger>`.
    - Add or update targeted tests for non-trivial/risky logic (unless `AGENTS.md` exempts automated tests).
+   - **Structural Slop Check (`deslop-please`)**: If the repository uses a supported language (`rust`, `typescript`/`ts`/`js`, `go`, `python`/`py`), `deslop-please` is installed, and `AGENTS.md` does not exempt architectural layering checks, run `deslop-please` before handoff (pass `--allow .deslop-please.allow` when `.deslop-please.allow` exists, and `--lang <lang>` when scoping to one language). Fix `module-cycle`, `tangle`, `field-leak`, and `shallow-module` findings in touched modules from first principles (deep modules, narrow interfaces) rather than mechanical moves or muting new slop.
    - Route supported terminal commands through `rtk` (`rtk git *`, `rtk mise *`, `rtk cargo *`, `rtk pnpm *`, `rtk rg *`).
 5. **Living Documentation Sync (`AGENTS.md` & `README.md`)**:
    - Whenever implementation changes architecture boundaries, directory structure, `mise` tasks, CLI commands/flags, configuration keys, or public interfaces, update root `AGENTS.md`, root `README.md`, and any affected module `README.md` in the same change (exempt pure internal bugfixes, private refactors, or test-only changes with unchanged contracts).
