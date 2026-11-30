@@ -18,6 +18,7 @@ maven = 'latest'
 
 rust = { version = "latest", toolchain = "stable", components = ["clippy", "rustfmt"] }
 "cargo:tauri-cli" = 'latest'
+"cargo:deslop-please" = "latest"
 
 fnox = "latest"
 opencode = "latest"

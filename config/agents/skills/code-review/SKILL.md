@@ -47,7 +47,11 @@ Run the project verification suite using `rtk` before reviewing code. Stop early
    - Verify safety floor: Ensure trust-boundary validation, error handling, security, and accessibility are not weakened.
    - Verify test relevance: Ensure non-trivial risky logic (branches, loops, parsers, state machines, transactions) is covered by targeted tests while honoring any `AGENTS.md` testing exemptions.
    - Check `shortcut:` conventions: Verify any deliberate compromises have concrete upgrade triggers.
-3. **Living Documentation Sync (`AGENTS.md` & `README.md`)**:
+3. **Structural Slop Check (`deslop-please`)**:
+   - When the target repository contains supported languages (`rust`, `typescript`/`ts`/`js`, `go`, `python`/`py`), `deslop-please` is installed, and `AGENTS.md` does not exempt architectural layering checks, run `deslop-please` (append `--allow .deslop-please.allow` when `.deslop-please.allow` exists; pass `--lang <lang>` when scoping to one language).
+   - Do NOT fail the Stage 4 gate solely because `deslop-please` exits non-zero on unrelated pre-existing legacy findings.
+   - Cross-reference reported `module-cycle`, `tangle`, `field-leak`, and `shallow-module` findings against the diff: classify structural issues introduced or worsened in touched modules as `[Should fix]` (or `[Must fix]` if they break module boundaries or introduce cycles), proposing first-principles deep-module/narrow-interface fixes rather than mechanical moves.
+4. **Living Documentation Sync (`AGENTS.md` & `README.md`)**:
    - Check whether the diff alters architecture boundaries, directory layout, `mise` tasks, CLI commands/flags, configuration keys, or public APIs/behavior.
    - If corresponding updates to root `AGENTS.md`, root `README.md`, or affected module `README.md` files are missing, flag the drift as `[Should fix]` (or `[Must fix]` if `AGENTS.md` defines doc synchronization as a blocking gate). Exempt pure internal bugfixes, private refactors, and test-only changes with unchanged contracts.
 
