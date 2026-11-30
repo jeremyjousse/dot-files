@@ -1,3 +1,10 @@
+# [0.44.0](https://github.com/jeremyjousse/dot-files/compare/v0.43.0...v0.44.0) (2026-11-30)
+
+
+### Features
+
+* **ai:** integrate deslop-please into mise, OpenCode, and SDLC skills ([75226c1](https://github.com/jeremyjousse/dot-files/commit/75226c1485f2da968ab52cf07db9654df8bfc1fb)), closes [#76](https://github.com/jeremyjousse/dot-files/issues/76)
+
 # [0.43.0](https://github.com/jeremyjousse/dot-files/compare/v0.42.0...v0.43.0) (2026-11-29)
 
 
