@@ -8,12 +8,13 @@ Align coding conventions with `rust-best-practices`, `svelte-best-practices`, an
 
 ## 1. Oxc & Rust Configuration
 
-- **Oxc & TypeScript (`svelte-static` delta)**: Inherit the canonical `.oxlintrc.json`, `.oxfmtrc.json`, `tsconfig.json` strict flags, `package.json` scripts (`--deny-warnings`), and `.npmrc` supply-chain hardening from [`svelte-static.md`](./svelte-static.md#1-canonical-oxc--typescript-configuration), adding only Rust/Tauri paths to `ignorePatterns`:
+- **Oxc & TypeScript (`svelte-static` delta)**: Inherit the canonical `.oxlintrc.json`, `.oxfmtrc.json`, `tsconfig.json` strict flags, `package.json` scripts (`oxlint --deny-warnings`, `svelte-check --tsconfig ./tsconfig.json --fail-on-warnings`), and `.npmrc` supply-chain hardening from [`svelte-static.md`](./svelte-static.md#1-canonical-oxc--typescript-configuration), adding only Rust/Tauri paths to `ignorePatterns`:
   - `.oxlintrc.json` `ignorePatterns` additions: `"**/src-tauri/**"`, `"**/target/**"`, `"**/crates/**"` (plus optional `"files": ["**/*.test.ts", "**/*.spec.ts"]` override if tests require `typescript/no-explicit-any: off`; keep `no-explicit-any` **enabled** on all production `*.svelte` and `*.svelte.ts` files).
   - `.oxfmtrc.json` `ignorePatterns` additions: `"src-tauri"`, `"target"`, `"crates"`.
 - **Rust Quality & Cargo Profiles**:
   - Enforce workspace-wide compiler/Clippy lints in root `Cargo.toml` (`[workspace.lints]` or `[lints]`):
     - `clippy.unwrap_used = "deny"`, `clippy.expect_used = "deny"`, `clippy.panic = "deny"` (allow in `#[cfg(test)]`).
+    - Enforce unused-dependency and manifest hygiene: set `rust.unused_crate_dependencies = "warn"` (or `"deny"` when single-target/clean) where applicable and run `cargo-shear --deny-warnings` (or `cargo-machete`) alongside `cargo clippy` in `lint:rust` / CI when installed; resolve all `cargo::*` manifest lints (`unused_workspace_dependencies`, deprecated keys).
   - Centralize shared crate versions in `[workspace.dependencies]` for multi-crate repos.
   - Configure resource-efficient profiles:
     - `[profile.release]`: `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`.
@@ -55,7 +56,7 @@ depends = ["check:rust", "check:web"]
 
 [tasks."lint:rust"]
 description = "Lint Rust workspace with clippy"
-run = "cargo clippy --workspace --all-targets -- -D warnings"
+run = "cargo clippy --workspace --all-targets --all-features -- -D warnings"
 
 [tasks."lint:web"]
 description = "Lint frontend with oxlint"

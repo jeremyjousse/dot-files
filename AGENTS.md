@@ -69,19 +69,19 @@ Implementations must adhere to dotfiles-specific conventions:
 
 ## Quality Commands
 
-SDLC verification (Stage 4 / `code-review` skill) must execute the following commands when verifying working tree
-changes:
+SDLC verification (Stage 4 / `code-review` skill) must execute the following raw commands **without `rtk`** when
+verifying working tree changes so diagnostics and exit-0 warnings are never hidden:
 
 - **Standard Verification Suite** (runs both lint and format check):
 
   ```bash
-  rtk mise run verify
+  mise run verify
   ```
 
 - **Format Check**:
 
   ```bash
-  rtk mise run format:check
+  mise run format:check
   ```
 
   *(Underlying tools: `pnpm oxfmt --check` and `shfmt -d` via `format:sh:check`)*
@@ -97,7 +97,7 @@ changes:
 - **Lint Check** (JavaScript / repository root and `.sh` scripts):
 
   ```bash
-  rtk mise run lint
+  mise run lint
   ```
 
   *(Underlying tools: `pnpm oxlint` and `shellcheck` via `lint:sh`)*

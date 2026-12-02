@@ -166,7 +166,7 @@ conventions for Svelte 5 applications.
 
 ### Rule 12: Mandatory Task Automation with mise.toml
 - When initiating a new Svelte or SvelteKit project or updating an existing one, you **MUST** configure standard verification tasks in `mise.toml`.
-- The SDLC Stage 4 Review (`sdlc-readonly` / `code-review` skill) standardizes on `rtk mise run verify` (with granular tasks `lint` and `format:check`).
+- The SDLC Stage 4 Review (`sdlc-readonly` / `code-review` skill) standardizes on raw `mise run verify` (with granular tasks `lint` and `format:check`).
 - Define the standard tasks wrapping package manager scripts (e.g. `pnpm`):
   ```toml
   [tasks.check]
@@ -175,7 +175,7 @@ conventions for Svelte 5 applications.
 
   [tasks.lint]
   description = "Lint Svelte and TypeScript code"
-  run = "pnpm oxlint"
+  run = "pnpm oxlint --deny-warnings"
 
   [tasks."format:check"]
   description = "Check code formatting"
@@ -201,7 +201,7 @@ conventions for Svelte 5 applications.
 Before submitting Svelte code for review or commit, verify:
 
 - [ ] **Mise Verification Tasks**: `mise.toml` defines required `verify`, `lint`, and `format:check` tasks.
-- [ ] **Unified Verification**: Passes `rtk mise run verify` cleanly with zero warnings or errors.
+- [ ] **Unified Verification**: Passes raw `mise run verify` cleanly with zero warnings or errors.
 - [ ] **Typecheck**: Passes `svelte-check --tsconfig ./tsconfig.json` with zero errors.
 - [ ] **Runes Usage**: No legacy `export let` or `$:`; all reactivity uses `$state`, `$derived`, `$props`.
 - [ ] **Effects**: No `$effect()` used for derived calculations; cleanup handlers present on effects that allocate resources or subscriptions.

@@ -21,18 +21,29 @@ Resolve the diff from the provided target (or default to the working tree):
 
 ---
 
-## 2. Automated Quality Checks (Fail-Fast)
+## 2. Automated Quality Checks (Fail-Fast & Warning-Aware)
 
-Run the project verification suite using `rtk` before reviewing code. Stop early if compilation, linting, formatting, or tests fail:
+Run the project verification suite using **raw commands without `rtk`** before reviewing code so RTK condensation or truncation never hides diagnostics (keep `rtk` for git, search, and GitHub inspection). Stop early if compilation, linting, formatting, or tests fail:
 
-1. **Standardized Task Runner**: Prioritize `mise` tasks:
+1. **Standardized Task Runner**: Prioritize `mise` tasks directly:
 
    ```bash
-   rtk mise run verify
+   mise run verify
    ```
 
-   Or isolate failures with `rtk mise run lint` and `rtk mise run format:check`.
-2. **Fallback to `AGENTS.md`**: If no `mise` verification task exists, run all quality commands defined under `## Quality Commands` in `AGENTS.md`.
+   Or isolate failures with `mise run lint`, `mise run format:check`, and `mise run check`.
+2. **Fallback to `AGENTS.md`**: If no `mise` verification task exists, run all quality commands defined under `## Quality Commands` in `AGENTS.md` directly without `rtk`.
+3. **Full Stream Inspection (Exit-0 Warnings)**:
+   - Inspect **full stdout and stderr** for warning-level diagnostics even when commands exit `0` across all supported ecosystems:
+     - **Rust**: `cargo::*` manifest lints, `cargo:warning=`, `rustc`, and `clippy` warnings
+     - **JS / TS / Svelte**: `oxlint`, `eslint`, `svelte-check` (`Warning:`), `tsc`, and `vite` warnings
+     - **Apple / Swift**: `xcodebuild` / `swiftc` (`warning:` lines, script/target warnings)
+     - **Python**: `ruff`, `mypy` / `pyright`, and `pytest` warnings
+     - **Go & Shell**: `go vet` / `go test` / compiler warnings, `shellcheck`, `shfmt`, and `oxfmt`
+4. **Warning Diff Cross-Reference**:
+   - Cross-reference every emitted warning against the diff (aligned with the `deslop-please` rule below):
+     - **Diff-Scoped Warnings**: Warnings introduced in or affecting touched files, manifests (`Cargo.toml`, `package.json`, `pyproject.toml`, `project.yml`), or downstream targets impacted by the diff MUST be classified as `[Must fix]` (broken manifest/contract, safety/lint denial risk) or `[Should fix]` (introduced compiler, lint, type, unused-item, or a11y warnings).
+     - **Pre-Existing Baseline Warnings**: Unrelated baseline warnings already on `main` are non-blocking (unless `verify` exits non-zero), but MUST NEVER be silently dropped—surface all of them in the dedicated `Tooling Warnings (Pre-existing)` block.
 
 ---
 
@@ -65,7 +76,7 @@ Organize all review findings into three strict tiers:
 
 *(If none found, explicitly state "None")*
 
-### 2. Should Fix (Caller breakage, performance cliffs, missing risky-path tests, unhandled errors)
+### 2. Should Fix (Caller breakage, performance cliffs, missing risky-path tests, unhandled errors, diff-scoped tool warnings)
 
 *(If none found, explicitly state "None")*
 
@@ -86,6 +97,10 @@ Every finding MUST follow this exact schema:
 - **If we skip it**: Exact operational failure, regression, or maintenance cost if left unfixed.
 - **Lean**: `-N lines possible` (or `N/A - line neutral`).
 ```
+
+### Tooling Warnings (Pre-existing)
+
+*(Non-blocking baseline warnings unrelated to the diff. State "None" when zero warnings were emitted; group by tool/category with counts if > 20 items so none are silently dropped.)*
 
 ### Review Summary
 

@@ -29,6 +29,11 @@ This skill performs a systematic architectural audit and risk assessment across 
    - Locate unused exports, orphaned files, duplicate utility helpers, or obsolete adapters.
    - Identify over-engineered layers or premature abstractions that can be collapsed into standard library calls or readable 1-liners.
 
+4. **Tooling & Latent Warning Hygiene**:
+   - Run raw `lint` / `check` commands (`mise run lint`, `mise run check`, or language-native linters/compilers without `rtk`) when available, inspecting full stdout and stderr even when exit code is `0`.
+   - Audit `mise.toml`, manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `project.yml`), `.rtk/filters.toml`, and CI workflows for silent exit-0 warning configurations (e.g., `oxlint` without `--deny-warnings`, `svelte-check` without `--fail-on-warnings`, `cargo clippy` without `-D warnings` / `--all-features`, Swift targets without `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES`, or `rtk` `match_output` rules masking `warning:` lines).
+   - Surface pre-existing compiler, manifest (`cargo::*`), type-check, and deprecation warnings alongside unused dependencies (e.g., `cargo-shear`, `cargo-machete`, `unused_crate_dependencies`, or JS/Python dependency analyzers) with dead code findings.
+
 ---
 
 ## Output Format
@@ -43,13 +48,13 @@ The audit report MUST include the following sections:
 ### 2. Ranked Findings Report
 
 #### Tier 1: Critical Bugs & Latent Risks
-- Real or potential runtime crashes, data corruption, uncaught exceptions, security vulnerabilities.
+- Real or potential runtime crashes, data corruption, uncaught exceptions, security vulnerabilities, or suppressed critical warnings.
 
 #### Tier 2: Untested Risky Execution Paths
 - Complex paths lacking targeted unit/integration tests with concrete failure scenarios.
 
-#### Tier 3: Dead & Duplicate Abstractions
-- Unused code, duplicate helpers, or single-use abstractions that should be deleted or merged. Include estimated line reductions (`-N lines`).
+#### Tier 3: Dead, Duplicate & Latent Hygiene Findings
+- Unused code, unused dependencies, duplicate helpers, single-use abstractions, silent exit-0 warning configs, and pre-existing compiler/manifest warnings. Include estimated line reductions (`-N lines`) where applicable.
 
 #### Tier 4: Lean / Minimalism Opportunities
 - Over-engineered abstractions that can be replaced with standard library features, existing dependencies, or direct compositions.
