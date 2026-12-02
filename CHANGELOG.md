@@ -1,3 +1,10 @@
+## [0.46.1](https://github.com/jeremyjousse/dot-files/compare/v0.46.0...v0.46.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **opencode:** surface tool warnings in code-review and harden stack strictness ([18327ad](https://github.com/jeremyjousse/dot-files/commit/18327adb1576f69d4fb5f30223aedb0e3e33bde0)), closes [#80](https://github.com/jeremyjousse/dot-files/issues/80)
+
 # [0.46.0](https://github.com/jeremyjousse/dot-files/compare/v0.45.0...v0.46.0) (2026-12-02)
 
 
