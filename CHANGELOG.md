@@ -1,3 +1,15 @@
+# [0.46.0](https://github.com/jeremyjousse/dot-files/compare/v0.45.0...v0.46.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* update herdr shortcuts ([3dc7ff7](https://github.com/jeremyjousse/dot-files/commit/3dc7ff729c2a3cc323e8062dd176c0abae1de04b))
+
+
+### Features
+
+* **zsh:** initialize carapace completions in modules.zsh ([1b96ce7](https://github.com/jeremyjousse/dot-files/commit/1b96ce7307aac4ef4aedfeb21ed4b9998f42cfbd)), closes [#78](https://github.com/jeremyjousse/dot-files/issues/78)
+
 # [0.45.0](https://github.com/jeremyjousse/dot-files/compare/v0.44.0...v0.45.0) (2026-12-02)
 
 
