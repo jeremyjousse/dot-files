@@ -1,3 +1,10 @@
+# [0.45.0](https://github.com/jeremyjousse/dot-files/compare/v0.44.0...v0.45.0) (2026-12-02)
+
+
+### Features
+
+* create herdr config ([6640f7e](https://github.com/jeremyjousse/dot-files/commit/6640f7e3f72f962120fac289b7e655b5e87653b8))
+
 # [0.44.0](https://github.com/jeremyjousse/dot-files/compare/v0.43.0...v0.44.0) (2026-11-30)
 
 
