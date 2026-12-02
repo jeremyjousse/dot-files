@@ -43,3 +43,10 @@ export ANDROID_HOME=${HOME}/Library/Android/sdk
 
 # zoxide
 command -v zoxide &>/dev/null && eval "$(zoxide init zsh)"
+
+# carapace
+if command -v carapace &>/dev/null; then
+  export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
+  zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
+  source <(carapace _carapace)
+fi
