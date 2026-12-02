@@ -122,9 +122,9 @@ Whenever new configuration files or directories are introduced under `config/`:
 
 ## Git & Commit Conventions
 
-- **Conventional Commits**: Commit messages must follow Conventional Commits format, enforced via Husky and
-  `commitlint.config.js` (`@commitlint/config-conventional` with `body-max-line-length` and `footer-max-line-length`
-  disabled), and consumed by `@semantic-release/commit-analyzer` in `.releaserc.json`.
+- **Conventional Commits**: Commit messages must follow Conventional Commits format (without
+  `body-max-line-length` or `footer-max-line-length` limits) and are consumed by `@semantic-release/commit-analyzer`
+  in `.releaserc.json`.
   - Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `style` (`fix`/`perf` -> `patch`, `feat` -> `minor`, breaking
     changes -> `major`, other non-breaking types -> `none`).
   - Recommended scopes: `opencode`, `zsh`, `git`, `nvim`, `ghostty`, `alacritty`, `brew`, `install`, `scripts`.
