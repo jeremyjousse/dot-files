@@ -11,6 +11,7 @@ Target stack: **Swift 6** (`SWIFT_STRICT_CONCURRENCY: complete`) + **SwiftUI (`@
 - Enforce in `project.yml` `settings.base`:
   - `SWIFT_VERSION: "6.2"` (or active Swift 6.x toolchain)
   - `SWIFT_STRICT_CONCURRENCY: complete`
+  - `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES`
   - `DEAD_CODE_STRIPPING: YES`
   - `ENABLE_USER_SCRIPT_SANDBOXING: YES` (set `NO` only when build plugins/macros require it, documented in `AGENTS.md`)
 
@@ -171,12 +172,9 @@ Created project at /repo/App.xcodeproj
 expected = "xcodegen: ok (.xcodeproj generated)"
 
 [filters.xcodebuild-build]
-description = "Compact xcodebuild build output — strip compile noise, preserve diagnostics"
+description = "Compact xcodebuild build output — strip compile noise, preserve errors and warnings"
 match_command = "^(mise\\s+(run\\s+)?build(:\\w+)?|xcodebuild\\s+.*build)\\b"
 strip_ansi = true
-match_output = [
-  { pattern = "\\*\\* BUILD SUCCEEDED \\*\\*", message = "xcodebuild: build ok (** BUILD SUCCEEDED **)" },
-]
 strip_lines_matching = [
   "^\\s*$",
   "^\\[build.*?\\]\\s*\\$",
@@ -186,7 +184,9 @@ strip_lines_matching = [
   "^(Ld|CpResource|GenerateAssetSymbols|CompileAssetCatalogVariant|CompileSwift|CompileSwiftSources|builtin-)\\s*",
   "^note: (Building targets|Target dependency graph)",
   "^--- xcodebuild: WARNING: Using the first of multiple matching destinations",
+  "^\\*\\* BUILD SUCCEEDED \\*\\*$",
 ]
+on_empty = "xcodebuild: build ok (** BUILD SUCCEEDED **)"
 max_lines = 40
 truncate_lines_at = 140
 
@@ -199,6 +199,15 @@ input = """
 expected = "xcodebuild: build ok (** BUILD SUCCEEDED **)"
 
 [[tests.xcodebuild-build]]
+name = "preserves warnings even when build succeeds"
+input = """
+[build:macos] $ xcodebuild build -scheme App
+/repo/Sources/App/MainApp.swift:10:5: warning: immutable value 'x' was never used
+** BUILD SUCCEEDED **
+"""
+expected = "/repo/Sources/App/MainApp.swift:10:5: warning: immutable value 'x' was never used"
+
+[[tests.xcodebuild-build]]
 name = "preserves swift compiler error"
 input = """
 /repo/Sources/App/MainApp.swift:14:5: error: cannot find 'Foo' in scope
@@ -208,12 +217,9 @@ expected = """/repo/Sources/App/MainApp.swift:14:5: error: cannot find 'Foo' in 
 ** BUILD FAILED **"""
 
 [filters.xcodebuild-test]
-description = "Compact xcodebuild test output"
+description = "Compact xcodebuild test output — strip runner noise, preserve failures and warnings"
 match_command = "^(mise\\s+(run\\s+)?test(:\\w+)?|xcodebuild\\s+.*test)\\b"
 strip_ansi = true
-match_output = [
-  { pattern = "\\*\\* TEST SUCCEEDED \\*\\*", message = "xcodebuild: tests passed (** TEST SUCCEEDED **)" },
-]
 strip_lines_matching = [
   "^\\s*$",
   "^\\[test.*?\\]\\s*\\$",
@@ -221,7 +227,9 @@ strip_lines_matching = [
   "^\\s+/Applications/Xcode\\.app/",
   "^(Compute(Package|Target)DependencyGraph|Prepare packages|CreateBuildRequest|SendProjectDescription|CreateBuildOperation|GatherProvisioningInputs|CreateBuildDescription|ExecuteExternalTool|CreateBuildDirectory|ClangStatCache|WriteAuxiliaryFile|MkDir|ProcessProductPackaging|builtin-)",
   "^note: (Building targets|Target dependency graph)",
+  "^\\*\\* TEST SUCCEEDED \\*\\*$",
 ]
+on_empty = "xcodebuild: tests passed (** TEST SUCCEEDED **)"
 max_lines = 40
 truncate_lines_at = 140
 
@@ -232,6 +240,15 @@ input = """
 ** TEST SUCCEEDED **
 """
 expected = "xcodebuild: tests passed (** TEST SUCCEEDED **)"
+
+[[tests.xcodebuild-test]]
+name = "preserves warnings even when tests succeed"
+input = """
+[test:unit] $ xcodebuild test -scheme AppTests
+/repo/Tests/AppTests/SampleTests.swift:8:9: warning: variable 'unused' was never used
+** TEST SUCCEEDED **
+"""
+expected = "/repo/Tests/AppTests/SampleTests.swift:8:9: warning: variable 'unused' was never used"
 ```
 
 ---

@@ -48,6 +48,7 @@ Standardize repositories on proven tooling, CI automation, and living documentat
    - Baseline hygiene (`.editorconfig`, `.gitignore`, clean working tree)
    - Task runner (`mise.toml`: `verify`, `lint`, `format`, `format:check`, `check`/`typecheck`, `test`, `build`, `generate` for Swift)
    - Linter & formatter (`oxlint` + `oxfmt`, Rust `clippy`/`rustfmt`, or Swift conformance + `xcrun swift-format`)
+   - Warning strictness (flag tools or scripts configured to exit `0` on warnings, e.g., missing `--deny-warnings` on `oxlint`, `--fail-on-warnings` on `svelte-check`, `-D warnings` / `--all-features` on `cargo clippy`, `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES` in `project.yml`, or `.rtk/filters.toml` `match_output` rules that mask warnings)
    - RTK filters (`.rtk/filters.toml`)
    - GitHub automation (`sync-labels.yml`, grouped `dependabot.yml`, stack CI via `jdx/mise-action`, optional `release.yml`)
    - GitHub repository settings (`delete_branch_on_merge`, `allow_squash_merge`, `allow_auto_merge`)

@@ -73,7 +73,7 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 
 ### Rule 4: Mandatory `mise.toml` Verification Tasks
 - When initiating a new Python project or updating an existing one, you **MUST** configure standard verification tasks in `mise.toml`.
-- The SDLC Stage 4 Review (`sdlc-readonly` / `code-review` skill) standardizes on `rtk mise run verify` (with granular tasks `lint` and `format:check`).
+- The SDLC Stage 4 Review (`sdlc-readonly` / `code-review` skill) standardizes on raw `mise run verify` (with granular tasks `lint` and `format:check`).
 - Map all `mise` verification tasks directly to `uv` to preserve hermetic execution:
   ```toml
   [tasks.lint]
@@ -413,7 +413,7 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 Before submitting Python code for review or commit, verify:
 
 - [ ] **Mise Verification Tasks**: `mise.toml` defines required `verify`, `lint`, and `format:check` tasks delegating to `uv`.
-- [ ] **Unified Verification**: Passes `rtk mise run verify` cleanly with zero warnings or errors.
+- [ ] **Unified Verification**: Passes raw `mise run verify` cleanly with zero warnings or errors.
 - [ ] **Package Management**: Standardized exclusively on `uv`; dependencies managed via `uv add` and committed in `uv.lock`.
 - [ ] **Formatting**: Passes `uv run ruff format --check .` cleanly.
 - [ ] **Linting**: Passes `uv run ruff check .` with zero errors or unhandled warnings.

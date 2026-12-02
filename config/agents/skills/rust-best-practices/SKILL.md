@@ -183,7 +183,7 @@ For specialized architectural, AST/tree, and FFI patterns, consult [`references/
 - For types requiring heavy setup in doc-tests, use the Easy Doc Initialization idiom in [`references/patterns.md`](./references/patterns.md#12-easy-doc-initialization-213).
 
 ### Rule 17: Mandatory Task Automation with `mise.toml`
-- Every Rust repository **MUST** define standard verification tasks in `mise.toml` for SDLC Stage 4 (`rtk mise run verify`):
+- Every Rust repository **MUST** define standard verification tasks in `mise.toml` for SDLC Stage 4 (raw `mise run verify`):
   ```toml
   [tasks.lint]
   description = "Lint Rust code with clippy"
@@ -236,7 +236,7 @@ Read [`references/patterns.md`](./references/patterns.md) when designing or revi
 ## 7. Pre-Commit & Review Quality Checklist
 
 - [ ] **Mise Verification Tasks**: `mise.toml` defines `verify`, `lint`, `format:check`, `format`, and `test`.
-- [ ] **Unified Verification**: Passes `rtk mise run verify` (`cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`) with zero warnings.
+- [ ] **Unified Verification**: Passes raw `mise run verify` (`cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`) with zero warnings.
 - [ ] **Ownership & Mutability**: Uses borrowed slice/deref arguments (`&str`, `&[T]`, `&Path`, `&T`), scopes `mut` bindings tightly, and uses `mem::take` / `mem::replace` instead of borrow-checker `.clone()` workarounds.
 - [ ] **Safety & Resources**: Isolates `unsafe` inside minimal private modules with `// SAFETY:` proofs, never panics in `Drop`, and uses RAII guards for multi-exit cleanup.
 - [ ] **Errors**: Uses `thiserror` (libraries) or `anyhow` (binaries), avoids production `unwrap()` / `expect()`, and returns consumed arguments inside `Err` where retry/recovery matters.

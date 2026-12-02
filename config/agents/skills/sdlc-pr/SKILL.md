@@ -39,7 +39,7 @@ Use this skill to push a completed development branch, create a Pull Request lin
      rtk gh issue view <issue-id>
      ```
 
-   - Inspect commits on `<base>..HEAD` for `!` headers or `BREAKING CHANGE:` footers, `feat`/`fix` types, and note all verification commands executed in Stage 4 (`rtk mise run verify`, tests, checks) so the PR body accurately reflects semver impact and verification.
+   - Inspect commits on `<base>..HEAD` for `!` headers or `BREAKING CHANGE:` footers, `feat`/`fix` types, and note all verification commands executed in Stage 4 (`mise run verify`, tests, checks) so the PR body accurately reflects semver impact and verification.
 2. **Push Branch to Remote**:
 
    ```bash

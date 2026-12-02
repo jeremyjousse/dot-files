@@ -81,7 +81,7 @@ Align coding conventions with `svelte-best-practices`, `tailwind-best-practices`
 `package.json` scripts & supply-chain hygiene:
 
 - `"sync": "svelte-kit sync"`
-- `"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"`
+- `"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"`
 - `"lint": "oxlint --deny-warnings"`
 - `"format": "oxfmt"`
 - `"format:check": "oxfmt --check"`
@@ -172,7 +172,7 @@ max_lines = 40
 [[tests.svelte-check]]
 name = "condenses clean check output"
 input = """
-$ svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+$ svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings
 Loading svelte-check in workspace: /app
 Getting Svelte diagnostics...
 svelte-check found 0 errors and 0 warnings

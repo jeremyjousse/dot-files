@@ -124,11 +124,11 @@ Before any commit is proposed (`code-review` skill):
 1. **Target & Scope Resolution**:
    - By default, inspect all uncommitted working tree changes (`rtk git diff HEAD`).
    - When targeting a path or ref, inspect the specified directory, file, or git ref/range (`rtk git diff HEAD -- <path>` or `rtk git diff <ref>`).
-2. **Run Quality Verification Suite (Fail-Fast)**:
-   - **Standardized Task Runner Interface**: Prioritize `rtk mise run verify` to execute all verification checks in one
-     step (or individual tasks `rtk mise run lint` and `rtk mise run format:check`).
-   - **Fallback**: If no `mise` tasks are configured, run all quality commands specified in `AGENTS.md` under `## Quality Commands`.
-   - All checks must pass with zero errors. If checks fail, stop early.
+2. **Run Quality Verification Suite (Fail-Fast & Warning-Aware)**:
+   - **Standardized Task Runner Interface**: Prioritize raw `mise run verify` **without `rtk`** to execute all verification checks in one step (or individual raw tasks `mise run lint`, `mise run format:check`, `mise run check`) so `rtk` condensation or truncation never masks diagnostics (keep `rtk` for git, search, and GitHub inspection).
+   - **Fallback**: If no `mise` tasks are configured, run all quality commands specified in `AGENTS.md` under `## Quality Commands` directly without `rtk`.
+   - **Full Stream & Exit-0 Warning Inspection**: Inspect full stdout and stderr for warning-level diagnostics even on exit code `0`. Require zero unhandled diff-scoped warnings (`[Must fix]` / `[Should fix]`), and surface unrelated pre-existing baseline warnings visibly in a non-blocking `Tooling Warnings (Pre-existing)` block.
+   - All checks must pass with zero errors and zero unhandled diff-scoped warnings. If checks fail, stop early.
 3. **Caller-Aware Code Review**:
    - Inspect changes using the `code-review` skill and `minimalist-engineering.instructions.md` standards.
    - Trace callers, callees, and contract blast radius using `rtk rg`.
