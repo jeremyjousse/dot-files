@@ -7,7 +7,7 @@ node = "lts"
 [tasks.lint]
 description = "Lint code with oxlint and shellcheck"
 depends = ["lint:sh"]
-run = "pnpm oxlint"
+run = "pnpm oxlint --no-error-on-unmatched-pattern"
 
 [tasks."lint:sh"]
 description = "Lint shell scripts with shellcheck"

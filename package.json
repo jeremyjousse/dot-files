@@ -19,19 +19,14 @@
 	"scripts": {
 		"format": "oxfmt",
 		"format:check": "oxfmt --check",
-		"lint": "oxlint",
-		"lint:fix": "oxlint --fix",
-		"prepare": "husky install",
+		"lint": "oxlint --no-error-on-unmatched-pattern",
+		"lint:fix": "oxlint --fix --no-error-on-unmatched-pattern",
 		"release": "semantic-release",
 		"test": "echo \"Error: no test specified\" && exit 1"
 	},
 	"devDependencies": {
-		"@commitlint/cli": "^17.1.2",
-		"@commitlint/config-conventional": "^17.1.0",
 		"@semantic-release/changelog": "^7.0.0",
 		"@semantic-release/git": "^11.0.1",
-		"husky": "^8.0.1",
-		"lint-staged": "^13.0.3",
 		"oxfmt": "^0.71.0",
 		"oxlint": "^1.86.0",
 		"semantic-release": "^25.0.9"
