@@ -1,0 +1,7 @@
+onboarding = false
+
+[keys]
+next_tab = "cmd+ctrl+alt+right"
+previous_tab = "cmd+ctrl+alt+left"
+navigate_workspace_down = "cmd+ctrl+alt+down"
+navigate_workspace_up = "cmd+ctrl+alt+up"

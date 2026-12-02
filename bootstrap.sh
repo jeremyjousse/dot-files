@@ -57,6 +57,8 @@ link_config_files "$PWD"/config/ghostty "$HOME"/.config/ghostty
 link_config_files "$PWD"/config/git/.gitconfig "$HOME"/.gitconfig
 link_config_files "$PWD"/config/hammerspoon "$HOME"/.hammerspoon
 link_config_files "$PWD"/config/helix "$HOME"/.config/helix
+create_folder "$HOME"/.config/herdr
+link_config_files "$PWD"/config/herdr/config.toml "$HOME"/.config/herdr/config.toml
 link_config_files "$PWD"/config/nushell "$HOME/Library/Application Support/nushell"
 link_config_files "$PWD"/config/nvim "$HOME"/.config/nvim
 link_config_files "$PWD"/config/starship/starship.toml "$HOME"/.config/starship.toml

@@ -100,7 +100,7 @@ link_config_files() {
 
 	if [[ -L "$destination" && $(readlink "$destination") != "$source" ]]; then
 		warning "Destination $(readlink "$destination") is not linked to ${source}"
-		info "unlinking ${destination} link"
+		info "Unlinking ${destination} link"
 		unlink "$destination"
 	fi
 
@@ -197,6 +197,6 @@ error() {
 }
 
 abort() {
-	error "Aborting script"
+	error "\n\r🚨 Aborting script"
 	return 1
 }
