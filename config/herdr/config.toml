@@ -1,7 +1,10 @@
 onboarding = false
 
 [keys]
-next_tab = "cmd+ctrl+alt+right"
-previous_tab = "cmd+ctrl+alt+left"
-navigate_workspace_down = "cmd+ctrl+alt+down"
-navigate_workspace_up = "cmd+ctrl+alt+up"
+# Tabs (on garde prefix+n / prefix+p en secours si besoin)
+next_tab = ["prefix+n", "ctrl+alt+right"]
+previous_tab = ["prefix+p", "ctrl+alt+left"]
+
+# Workspaces directs
+next_workspace = "ctrl+alt+down"
+previous_workspace = "ctrl+alt+up"
