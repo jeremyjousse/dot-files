@@ -166,7 +166,31 @@ copy_config_files() {
 	#   mkdir -p "$destination"
 	# fi
 
-	cp -r "$source" "$destination"
+	cp -R "$source" "$destination"
+}
+
+sync_config_folder() {
+	local source="$1"
+	local destination="$2"
+
+	if [[ ! -d "$source" ]]; then
+		error "Source directory ${source} does not exist"
+		return 1
+	fi
+
+	if [[ -L "$destination" ]]; then
+		warning "${destination} is a symlink"
+		info "Unlinking ${destination}"
+		unlink "$destination"
+	elif [[ -e "$destination" && ! -d "$destination" ]]; then
+		warning "${destination} is not a directory"
+		info "Backing up ${destination} to ${destination}.back!"
+		mv "$destination" "${destination}.back"
+	fi
+
+	create_folder "$destination"
+	info "Syncing ${source} to ${destination}"
+	rsync -a --delete "${source%/}/" "${destination%/}/"
 }
 
 clone_github_repo() {

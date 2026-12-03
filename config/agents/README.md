@@ -12,9 +12,9 @@ Single source of truth for shared AI coding assistant skills and universal opera
   - **Audit & Maintenance**: `repo-audit/`, `repo-bootstrap/`, `tech-debt/`, `update-dependencies/`.
   - **Language & Craft**: `documentation-best-practices/`, `github/`, `obsidian-daily-notes/`, `python-best-practices/`, `rust-best-practices/`, `rust-senior-review/`, `svelte-best-practices/`, `tailwind-best-practices/`, `typescript-best-practices/`, `code-quality-analyzer/`.
 
-## Multi-Harness Symlink Topology (`bootstrap.sh`)
+## Multi-Harness Sync & Symlink Topology (`bootstrap.sh`)
 
-`bootstrap.sh` links this folder into `~/.agents/` and wires each AI coding harness to canonical resources and harness-specific extensions:
+`bootstrap.sh` mirrors this folder into `~/.agents/` (`sync_config_folder`, replacing any legacy symlink and deleting unmanaged entries via `rsync --delete`) and wires each AI coding harness to canonical resources and harness-specific extensions:
 
 | Resource | Canonical Hub (`~/.agents/`) | OpenCode (`~/.config/opencode/`) | Pi Coding Agent (`~/.pi/agent/`) | GitHub Copilot CLI (`~/.copilot/`) |
 | --- | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Single source of truth for shared AI coding assistant skills and universal opera
 | **Commands / Prompts** | N/A | `~/.config/opencode/commands` (`config/opencode/commands/`) | `~/.pi/agent/prompts` (`config/pi/prompts/`) | Native skills (`/<skill-name>`) |
 | **Agents** | N/A | `~/.config/opencode/agents` (`config/opencode/agents/`) | N/A | `~/.copilot/agents` (`config/copilot/agents/*.agent.md`) |
 
-> **Note**: Each skill directory under `config/agents/skills/*` should remain compatible with third-party skills installed via `npx skills` in `~/.agents/`.
+> **Syncing Updates**: After editing files under `config/agents/`, run `mise run sync:agents` (or `make sync-agents`) to mirror changes into `~/.agents/`. Syncing runs with `--delete` and overwrites or removes unmanaged entries under `~/.agents/`.
 
 ## Capability-Tier Agents
 

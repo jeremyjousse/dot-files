@@ -13,7 +13,7 @@ logic). Instead, it is a **dotfiles, developer environment, and machine provisio
 Key responsibilities:
 
 - **Centralized AI Agent Configuration**: Houses the single source of truth for shared AI coding assistant skills
-  and universal instructions in `config/agents/` (linked to `~/.agents/` and shared across OpenCode, Pi Coding Agent,
+  and universal instructions in `config/agents/` (mirrored to `~/.agents/` and shared across OpenCode, Pi Coding Agent,
   and GitHub Copilot CLI), alongside harness-specific configurations in `config/opencode/`, `config/pi/`, and
   `config/copilot/`.
 - **Tool Configurations**: Houses dotfiles and configuration directories for daily developer tools (`zsh`, `git`,
@@ -42,12 +42,13 @@ Implementations must adhere to dotfiles-specific conventions:
 
 - **Isolated Tool Configs**: Each tool configuration lives in its designated subfolder under `config/<tool>/`.
 - **Centralized AI Agent Authority**: Shared AI skills and universal instructions must be maintained in
-  `config/agents/` (`skills/` and `instructions/`) so they symlink into `~/.agents/` and wire into OpenCode
-  (`~/.config/opencode/`), Pi (`~/.pi/agent/`), and GitHub Copilot CLI (`~/.copilot/`) via `bootstrap.sh`.
-  Harness-specific extensions live in `config/opencode/` (settings, commands, agents), `config/pi/` (prompt templates),
-  and `config/copilot/` (custom `.agent.md` profiles). OpenCode V2 watches config files and hot-reloads agents,
-  commands, skills, MCP servers, and plugins on save (or via `/reload`); other AI harnesses may require restarting
-  active sessions.
+  `config/agents/` (`skills/` and `instructions/`) so they sync as a mirror copy into `~/.agents/` (via `bootstrap.sh`,
+  `mise run sync:agents`, or `make sync-agents`) and wire into OpenCode (`~/.config/opencode/`), Pi (`~/.pi/agent/`),
+  and GitHub Copilot CLI (`~/.copilot/`) via `bootstrap.sh`. Harness-specific extensions live in `config/opencode/`
+  (settings, commands, agents), `config/pi/` (prompt templates), and `config/copilot/` (custom `.agent.md` profiles).
+  OpenCode V2 watches `~/.config/opencode/` (symlinked) and `~/.agents/` (mirrored copy) and hot-reloads on changes
+  (or via `/reload`); after editing files under `config/agents/`, run `mise run sync:agents` (or `make sync-agents`)
+  so `~/.agents/` reflects the updates. Other AI harnesses may require restarting active sessions.
 - **Idempotency & Safety**: All shell automation in `bootstrap.sh` or `lib/*.sh` must remain idempotent (safe to run
   multiple times) and must back up non-symlinked existing files (`.back`) rather than destructively overwriting them.
 - **Portability & POSIX Compliance**: Shell scripts should adhere to standard Bash/Zsh practices and pass syntax checks.
@@ -112,10 +113,11 @@ verifying working tree changes so diagnostics and exit-0 warnings are never hidd
 
 Whenever new configuration files or directories are introduced under `config/`:
 
-1. **Bootstrap Symlinking**: Ensure `bootstrap.sh` contains the corresponding `link_config_files` or `copy_config_files`
-   entry to link the file/folder to its expected location under `$HOME`.
-2. **AI Agent & OpenCode Configuration**: OpenCode V2 automatically hot-reloads changes to `config/agents/` and
-   `config/opencode/` on save (use `/reload` to force a full reload; do not tell the user to restart OpenCode). Inform
+1. **Bootstrap Symlinking & Syncing**: Ensure `bootstrap.sh` contains the corresponding `link_config_files`,
+   `copy_config_files`, or `sync_config_folder` entry to deploy the file/folder to its expected location under `$HOME`.
+2. **AI Agent & OpenCode Configuration**: Changes under `config/opencode/` (symlinked) hot-reload on save in OpenCode V2;
+   changes under `config/agents/` must be mirrored to `~/.agents/` with `mise run sync:agents` (or `make sync-agents`)
+   before OpenCode reloads them (use `/reload` to force a full reload; do not tell the user to restart OpenCode). Inform
    the user if other active AI assistants (Pi, GitHub Copilot CLI) require a session restart.
 
 ---
