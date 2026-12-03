@@ -15,6 +15,7 @@ to configure and provision a macOS workstation idempotently.
     non-symlink files/directories and override support for `-professional` file variants.
   - `unlink_config_files`: Safe symlink removal.
   - `copy_config_files`: Directory copying with existing symlink cleanup.
+  - `sync_config_folder`: Idempotent directory mirror (`rsync -a --delete`) that unlinks an existing symlink or backs up a conflicting non-directory file before syncing.
   - `generate_local_gitconfig`: Generates Git user identity (`user.name`, `user.email`, `user.signingkey`)
     dynamically from a local `.env` file.
   - `check_install_vscode_extensions`: Batch verification and installation of Visual Studio Code extensions.

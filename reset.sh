@@ -13,10 +13,11 @@ unlink_config_files "$HOME"/.pi/agent/AGENTS.md
 unlink_config_files "$HOME"/.pi/agent/APPEND_SYSTEM.md
 unlink_config_files "$HOME"/.copilot/agents
 unlink_config_files "$HOME"/.copilot/instructions
-for skill_dir in "$PWD"/config/agents/skills/*; do
-	[ -d "$skill_dir" ] && unlink_config_files "$HOME/.agents/skills/$(basename "$skill_dir")"
-done
-unlink_config_files "$HOME"/.agents/instructions
+if [ -L "$HOME"/.agents ]; then
+	unlink "$HOME"/.agents
+elif [ -d "$HOME"/.agents ]; then
+	rm -rf "$HOME"/.agents
+fi
 
 unlink_config_files "$PWD"/config/nushell "$HOME/Library/Application Support/nushell"
 

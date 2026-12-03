@@ -4,14 +4,14 @@ OpenCode harness settings, slash commands, capability-tier agents, and MCP serve
 
 ## Components
 
-- **`opencode.jsonc`**: Core settings, ambient `instructions` (`~/.agents/instructions/sdlc-framework.instructions.md`, `~/.agents/instructions/minimalist-engineering.instructions.md`), ordered `permissions`, `agents`, and local `mcp.servers`.
+- **`opencode.jsonc`**: Core settings, ambient `instructions` (`~/.agents/instructions/sdlc-framework.instructions.md`, `~/.agents/instructions/minimalist-engineering.instructions.md` from the synced `~/.agents/` copy), ordered `permissions`, `agents`, and local `mcp.servers`.
 - **`commands/`**: Minimal slash command wrappers (`~/.config/opencode/commands`) delegating to shared skills in `~/.agents/skills/` and routing to capability-tier agents:
   - `sdlc-0-discover`, `sdlc-1-refine`, `sdlc-3-review` &rarr; `sdlc-readonly`
   - `sdlc-2-develop`, `sdlc-4-pr`, `sdlc-5-review-pr` &rarr; `sdlc-worker`
   - `pr-analyze` &rarr; `pr-analyzer`
   - `repo-audit`, `tech-debt`, `update-dependencies` &rarr; active session agent
 - **`agents/`**: Thin guardrail-only agent definitions (`~/.config/opencode/agents`) for `sdlc-readonly`, `sdlc-worker`, `pr-analyzer`, and `yolo`. Permissions are enforced per agent in `opencode.jsonc`.
-- **Skills (`~/.agents/skills/`)**: Auto-discovered natively from `config/agents/skills/`.
+- **Skills (`~/.agents/skills/`)**: Auto-discovered natively from `~/.agents/skills/` (mirrored from `config/agents/skills/` via `bootstrap.sh`, `mise run sync:agents`, or `make sync-agents`).
 
 ## Integrated MCP Servers
 

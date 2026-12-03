@@ -28,22 +28,22 @@ create_folder "$HOME"/Development/Personal
 link_config_files "$PWD"/config/zsh/.zshrc "$HOME"/.zshrc
 link_config_files "$PWD"/config/zsh "$HOME"/.config/zsh
 
-link_config_files "$PWD"/config/agents "$HOME"/.agents
+sync_config_folder "$PWD"/config/agents "$HOME"/.agents
 
 link_config_files "$PWD"/config/opencode/opencode.jsonc "$HOME"/.config/opencode/opencode.jsonc
 link_config_files "$PWD"/config/opencode/commands "$HOME"/.config/opencode/commands
 link_config_files "$PWD"/config/opencode/agents "$HOME"/.config/opencode/agents
 
 link_config_files "$PWD"/config/pi/prompts "$HOME"/.pi/agent/prompts
-link_config_files "$PWD"/config/agents/instructions/sdlc-framework.instructions.md "$HOME"/.pi/agent/AGENTS.md
-link_config_files "$PWD"/config/agents/instructions/minimalist-engineering.instructions.md "$HOME"/.pi/agent/APPEND_SYSTEM.md
+link_config_files "$HOME"/.agents/instructions/sdlc-framework.instructions.md "$HOME"/.pi/agent/AGENTS.md
+link_config_files "$HOME"/.agents/instructions/minimalist-engineering.instructions.md "$HOME"/.pi/agent/APPEND_SYSTEM.md
 
 ## To Remove next release
 [ -L "$HOME"/.pi/agent/minimalist-engineering.md ] && unlink "$HOME"/.pi/agent/minimalist-engineering.md
 [ -L "$HOME/Library/Application Support/Code/User/prompts" ] && unlink "$HOME/Library/Application Support/Code/User/prompts"
 
 link_config_files "$PWD"/config/copilot/agents "$HOME"/.copilot/agents
-link_config_files "$PWD"/config/agents/instructions "$HOME"/.copilot/instructions
+link_config_files "$HOME"/.agents/instructions "$HOME"/.copilot/instructions
 
 ## To Remove next release
 [ -L "$HOME"/.copilot/prompts ] && unlink "$HOME"/.copilot/prompts

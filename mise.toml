@@ -35,3 +35,7 @@ run = "shfmt -d bootstrap.sh reset.sh doctor.sh rsynch.sh lib/*.sh macOs-default
 description = "Run all verification checks (lint and format:check)"
 depends = ["lint", "format:check"]
 
+[tasks."sync:agents"]
+description = "Mirror config/agents to ~/.agents"
+run = "bash -c 'source \"$MISE_PROJECT_ROOT/lib/lib.sh\" && sync_config_folder \"$MISE_PROJECT_ROOT/config/agents\" \"$HOME/.agents\"'"
+
