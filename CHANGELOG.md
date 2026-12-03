@@ -1,3 +1,10 @@
+# [0.47.0](https://github.com/jeremyjousse/dot-files/compare/v0.46.1...v0.47.0) (2026-12-03)
+
+
+### Features
+
+* **git:** add git mp shortcut ([ab4aff6](https://github.com/jeremyjousse/dot-files/commit/ab4aff6e7ee0f9ab5d9caf423f3c51d9140910ee))
+
 ## [0.46.1](https://github.com/jeremyjousse/dot-files/compare/v0.46.0...v0.46.1) (2026-12-02)
 
 
