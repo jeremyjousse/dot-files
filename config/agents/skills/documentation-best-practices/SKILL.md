@@ -22,7 +22,8 @@ software documentation. Preserve the meaning and technical details of the source
 
 - Use active voice in prose.
 - Use imperative verbs for steps and procedures. Write `Run the command`, not `You should run the command`.
-- Name the actor when a conceptual sentence needs one. Prefer `The tool reads the config file` over passive constructions.
+- Name the actor when a conceptual sentence needs one. Prefer `The tool reads the config file` over passive
+  constructions.
 
 ### Terminology and precision
 

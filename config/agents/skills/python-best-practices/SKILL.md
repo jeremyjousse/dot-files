@@ -23,8 +23,11 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 ## 1. Project & Dependency Management with `uv` (Universal Standard)
 
 ### Rule 1: Exclusively Standardize on `uv`
-- **Single Tool Standard**: `uv` is the mandatory tool for all Python projects for environment management, dependency resolution, lockfile synchronization, and tool execution.
-- **Strictly Prohibited**: Do **NOT** use `pip`, `poetry`, `pipenv`, `conda`, `virtualenv`, or manual activation scripts (`source .venv/bin/activate`).
+
+- **Single Tool Standard**: `uv` is the mandatory tool for all Python projects for environment management, dependency
+  resolution, lockfile synchronization, and tool execution.
+- **Strictly Prohibited**: Do **NOT** use `pip`, `poetry`, `pipenv`, `conda`, `virtualenv`, or manual activation scripts
+  (`source .venv/bin/activate`).
 - **Core Commands**:
   - Initialize project: `uv init --app <name>` or `uv init --lib <name>`
   - Add dependencies: `uv add <package>`
@@ -35,8 +38,12 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   - Run standalone ephemeral tools: `uvx <tool>` (e.g. `uvx ruff check .`)
 
 ### Rule 2: PEP 621 Standards & Declarative `pyproject.toml`
-- Keep `pyproject.toml` as the single source of truth for project metadata, dependencies, build backends (prefer `hatchling`), and tool configurations (`ruff`, `mypy`, `pytest`).
+
+- Keep `pyproject.toml` as the single source of truth for project metadata, dependencies, build backends (prefer
+  `hatchling`), and tool configurations (`ruff`, `mypy`, `pytest`).
+
 - Explicitly pin the minimum supported Python version in `.python-version` and `pyproject.toml`:
+
   ```toml
   [project]
   name = "billing-service"
@@ -64,17 +71,29 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   ```
 
 ### Rule 3: Deterministic Lockfiles & Hermetic Deployments
-- **Always Commit `uv.lock`**: Application and service repositories must track `uv.lock` in source control to guarantee bit-for-bit reproducible installations across machines.
+
+- **Always Commit `uv.lock`**: Application and service repositories must track `uv.lock` in source control to guarantee
+  bit-for-bit reproducible installations across machines.
+
 - **CI/CD and Production Containers**: Always synchronize using frozen dependencies without dev packages:
+
   ```bash
   uv sync --frozen --no-dev
   ```
-- **Virtual Environment Hygiene**: Rely on `uv run` to automatically execute within the project virtual environment without manual shell environment mutations.
+
+- **Virtual Environment Hygiene**: Rely on `uv run` to automatically execute within the project virtual environment
+  without manual shell environment mutations.
 
 ### Rule 4: Mandatory `mise.toml` Verification Tasks
-- When initiating a new Python project or updating an existing one, you **MUST** configure standard verification tasks in `mise.toml`.
-- The SDLC Stage 4 Review (`sdlc-readonly` / `code-review` skill) standardizes on raw `mise run verify` (with granular tasks `lint` and `format:check`).
+
+- When initiating a new Python project or updating an existing one, you **MUST** configure standard verification tasks
+  in `mise.toml`.
+
+- The SDLC Stage 4 Review (`sdlc-readonly` / `code-review` skill) standardizes on raw `mise run verify` (with granular
+  tasks `lint` and `format:check`).
+
 - Map all `mise` verification tasks directly to `uv` to preserve hermetic execution:
+
   ```toml
   [tasks.lint]
   description = "Lint Python code with ruff"
@@ -106,7 +125,9 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 ## 2. Strict Type Safety & Static Analysis
 
 ### Rule 5: Strict Typing as a Non-Negotiable Contract
+
 - Configure static type checking (`mypy` or `pyright`) in strict mode:
+
   ```toml
   [tool.mypy]
   python_version = "3.12"
@@ -120,12 +141,19 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   warn_unused_ignores = true
   warn_return_any = true
   ```
+
 - All public functions, methods, and domain properties must have explicit parameter and return type annotations.
-- **Ban `Any` in Domain Logic**: Replace `Any` with `object`, bounded `TypeVar`, `typing.Generic`, or structural `typing.Protocol`. If unvalidated data enters the system, validate it at the boundary.
+
+- **Ban `Any` in Domain Logic**: Replace `Any` with `object`, bounded `TypeVar`, `typing.Generic`, or structural
+  `typing.Protocol`. If unvalidated data enters the system, validate it at the boundary.
 
 ### Rule 6: Modern Python Type Syntax (3.10+)
-- Use native collection generics (`list[str]`, `dict[str, int]`, `tuple[int, ...]`, `set[UUID]`). Avoid legacy imports from `typing` (`List`, `Dict`, `Tuple`, `Set`, `Optional`, `Union`).
+
+- Use native collection generics (`list[str]`, `dict[str, int]`, `tuple[int, ...]`, `set[UUID]`). Avoid legacy imports
+  from `typing` (`List`, `Dict`, `Tuple`, `Set`, `Optional`, `Union`).
+
 - Use the union operator `|` instead of `Optional` or `Union`:
+
   ```python
   # Bad
   from typing import Optional, Union, List, Dict
@@ -134,7 +162,9 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   # Good
   def find_accounts(query: str | None) -> list[str] | dict[str, str]: ...
   ```
+
 - Use `typing.Self` for method return types representing the instance or builder return:
+
   ```python
   from typing import Self
 
@@ -145,31 +175,43 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   ```
 
 ### Rule 7: Structural Subtyping with Protocols
-- Prefer `typing.Protocol` over nominal base classes (`abc.ABC`) for interfaces and collaborators. Protocols enable structural subtyping (duck typing verified statically) without forcing inheritance:
+
+- Prefer `typing.Protocol` over nominal base classes (`abc.ABC`) for interfaces and collaborators. Protocols enable
+  structural subtyping (duck typing verified statically) without forcing inheritance:
+
   ```python
   from typing import Protocol
 
   class PaymentGateway(Protocol):
       async def charge(self, account_id: str, amount_cents: int) -> str: ...
   ```
+
 - Mark protocols with `@typing.runtime_checkable` only when runtime `isinstance` checks are strictly necessary.
 
 ### Rule 8: Runtime Boundary Validation vs. Static Types
+
 - Maintain a strict boundary between static type hints (compile-time analysis) and runtime data validation.
-- Use `pydantic` v2 (or `msgspec`) exclusively at system boundaries: HTTP request/response payloads, message broker events, configuration files, and external database adapters.
-- **Never pass unvalidated raw `dict` objects into domain entities or business logic functions.** Parse and validate into typed schemas first.
+- Use `pydantic` v2 (or `msgspec`) exclusively at system boundaries: HTTP request/response payloads, message broker
+  events, configuration files, and external database adapters.
+- **Never pass unvalidated raw `dict` objects into domain entities or business logic functions.** Parse and validate
+  into typed schemas first.
 
 ---
 
 ## 3. Domain Modeling & Architecture for Complex Business Logic
 
 ### Rule 9: Clean / Hexagonal Architecture (Ports & Adapters)
-- **Dependency Rule**: Dependencies always point inward toward the core domain. The domain core must have ZERO dependencies on frameworks, databases, or infrastructure libraries:
-  - **Domain Core**: Pure business entities, value objects, domain events, domain exceptions, and port interfaces (`Protocol`). No imports of FastAPI, SQLAlchemy, Redis, Boto3, or HTTP libraries.
-  - **Application / Use Case Layer**: Orchestrates domain entities and ports to execute business scenarios (e.g., `RegisterUserUseCase`, `ProcessInvoiceUseCase`).
-  - **Infrastructure Adapters**: Concrete implementations of domain ports (e.g., `PostgresOrderRepository`, `StripePaymentGateway`, `FastAPIRouter`).
 
-```
+- **Dependency Rule**: Dependencies always point inward toward the core domain. The domain core must have ZERO
+  dependencies on frameworks, databases, or infrastructure libraries:
+  - **Domain Core**: Pure business entities, value objects, domain events, domain exceptions, and port interfaces
+    (`Protocol`). No imports of FastAPI, SQLAlchemy, Redis, Boto3, or HTTP libraries.
+  - **Application / Use Case Layer**: Orchestrates domain entities and ports to execute business scenarios (e.g.,
+    `RegisterUserUseCase`, `ProcessInvoiceUseCase`).
+  - **Infrastructure Adapters**: Concrete implementations of domain ports (e.g., `PostgresOrderRepository`,
+    `StripePaymentGateway`, `FastAPIRouter`).
+
+```text
 ┌────────────────────────────────────────────────────────┐
 │ Infrastructure (FastAPI, SQLAlchemy, Redis, CLI)      │
 │   ┌──────────────────────────────────────────────────┐ │
@@ -182,8 +224,13 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 ```
 
 ### Rule 10: Rich Domain Models vs. Anemic Data Models
-- **Encapsulate Behavior**: Place business rules, validation invariants, and state transitions inside entities and aggregates—not in procedural service functions.
-- **Make Illegal State Unrepresentable**: Prevent entities from ever existing in an invalid state. Validate invariants in constructors and guard state changes:
+
+- **Encapsulate Behavior**: Place business rules, validation invariants, and state transitions inside entities and
+  aggregates—not in procedural service functions.
+
+- **Make Illegal State Unrepresentable**: Prevent entities from ever existing in an invalid state. Validate invariants
+  in constructors and guard state changes:
+
   ```python
   # Bad: Anemic model with external logic
   class Order:
@@ -211,8 +258,10 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   ```
 
 ### Rule 11: Value Objects & Primitive Obsession Prevention
+
 - Replace raw primitive types (`str`, `int`, `float`, `UUID`) with dedicated Value Objects or `NewType`:
   - **Value Objects**: Immutable, identityless concepts compared strictly by value:
+
     ```python
     from dataclasses import dataclass
 
@@ -230,7 +279,9 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
                 raise CurrencyMismatchError(f"Cannot add {self.currency} and {other.currency}")
             return Money(self.amount_cents + other.amount_cents, self.currency)
     ```
+
   - **NewType**: Use `NewType` when wrapping an identifier to prevent accidental transposition:
+
     ```python
     from typing import NewType
     from uuid import UUID
@@ -238,11 +289,17 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
     UserId = NewType("UserId", UUID)
     OrderId = NewType("OrderId", UUID)
     ```
-- Use `enum.StrEnum` (Python 3.11+) or `enum.Enum` for discrete sets of domain states instead of arbitrary string literals.
+
+- Use `enum.StrEnum` (Python 3.11+) or `enum.Enum` for discrete sets of domain states instead of arbitrary string
+  literals.
 
 ### Rule 12: Unit of Work & Transactional Boundaries
+
 - Encapsulate database transactions with an asynchronous Unit of Work pattern (`async with uow:`).
-- Repositories should operate within the transaction managed by the Unit of Work. Do not commit transactions inside individual repository methods:
+
+- Repositories should operate within the transaction managed by the Unit of Work. Do not commit transactions inside
+  individual repository methods:
+
   ```python
   class UnitOfWork(Protocol):
       orders: OrderRepository
@@ -259,8 +316,11 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 ## 4. Robust Error Handling & Defensive Programming
 
 ### Rule 13: Explicit Domain Exception Hierarchies
+
 - Create custom domain exception hierarchies inheriting from a base `DomainError(Exception)`.
+
 - Distinguish business invariant violations from unexpected infrastructure failures:
+
   ```python
   class DomainError(Exception):
       """Base error for all domain rule violations."""
@@ -278,8 +338,12 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   ```
 
 ### Rule 14: Exception Translation & Traceback Preservation
-- Translate low-level infrastructure exceptions (e.g. `asyncpg.PostgresError`, `httpx.HTTPError`) into domain or application exceptions at adapter boundaries.
+
+- Translate low-level infrastructure exceptions (e.g. `asyncpg.PostgresError`, `httpx.HTTPError`) into domain or
+  application exceptions at adapter boundaries.
+
 - **Always preserve original exceptions with `from exc`**:
+
   ```python
   # Bad: Drops context and original stack trace
   try:
@@ -293,17 +357,25 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   except DatabaseConnectionError as err:
       raise RepositoryUnavailableError("Failed to persist order") from err
   ```
-- **Never swallow exceptions**: Avoid bare `except:` or `except Exception: pass`. Catch specific exceptions and log or re-raise appropriately.
+
+- **Never swallow exceptions**: Avoid bare `except:` or `except Exception: pass`. Catch specific exceptions and log or
+  re-raise appropriately.
 
 ### Rule 15: Result Patterns for Expected Business Outcomes
-- For expected business branching where failure is a standard alternative path (e.g. form validation failure, credit limit reached), consider returning an explicit `Result[T, E]` type rather than throwing heavy exceptions for normal control flow.
+
+- For expected business branching where failure is a standard alternative path (e.g. form validation failure, credit
+  limit reached), consider returning an explicit `Result[T, E]` type rather than throwing heavy exceptions for normal
+  control flow.
 
 ---
 
 ## 5. Asynchronous Concurrency & Resilience
 
 ### Rule 16: Structured Concurrency with `asyncio.TaskGroup`
-- Always use `asyncio.TaskGroup` (Python 3.11+) instead of unmanaged `asyncio.create_task()` or `asyncio.gather()`. If any child task fails, the remaining tasks are automatically cancelled:
+
+- Always use `asyncio.TaskGroup` (Python 3.11+) instead of unmanaged `asyncio.create_task()` or `asyncio.gather()`. If
+  any child task fails, the remaining tasks are automatically cancelled:
+
   ```python
   # Bad: Unhandled task failure leaves tasks dangling
   tasks = [asyncio.create_task(fetch_a()), asyncio.create_task(fetch_b())]
@@ -319,28 +391,39 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   ```
 
 ### Rule 17: Non-Blocking Event Loop Hygiene
-- **Never run blocking I/O inside async functions**: File system access, synchronous database drivers, or synchronous HTTP clients (`requests`) freeze the event loop.
+
+- **Never run blocking I/O inside async functions**: File system access, synchronous database drivers, or synchronous
+  HTTP clients (`requests`) freeze the event loop.
+
 - Offload unavoidable synchronous or CPU-intensive operations using `asyncio.to_thread()`:
+
   ```python
   result = await asyncio.to_thread(cpu_intensive_hashing, password)
   ```
+
 - Always set explicit timeouts on external asynchronous I/O calls:
+
   ```python
   async with asyncio.timeout(5.0):
       response = await client.get(url)
   ```
 
 ### Rule 18: Resource Lifecycle & Cancellation Safety
+
 - Acquire and release connections, pools, and locks exclusively using asynchronous context managers (`async with`).
-- Allow `asyncio.CancelledError` to propagate cleanly. Perform cleanup in `finally:` blocks or context managers rather than catching and suppressing cancellation.
+- Allow `asyncio.CancelledError` to propagate cleanly. Perform cleanup in `finally:` blocks or context managers rather
+  than catching and suppressing cancellation.
 
 ---
 
 ## 6. Code Quality, Tooling & Formatting (Ruff Standard)
 
 ### Rule 19: Standardize on `ruff` for Linting & Formatting
+
 - Use `ruff` exclusively to replace `flake8`, `black`, `isort`, `pylint`, and `pyupgrade`.
+
 - Standard configuration in `pyproject.toml`:
+
   ```toml
   [tool.ruff]
   target-version = "py312"
@@ -367,7 +450,10 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
   ```
 
 ### Rule 20: Import Organization & Type Guarding
-- Place type-only imports inside `if TYPE_CHECKING:` guards to prevent circular imports and optimize runtime startup performance:
+
+- Place type-only imports inside `if TYPE_CHECKING:` guards to prevent circular imports and optimize runtime startup
+  performance:
+
   ```python
   from typing import TYPE_CHECKING
 
@@ -380,17 +466,21 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 ## 7. Testing Strategy for Business-Critical Systems
 
 ### Rule 21: The Testing Pyramid for Complex Business Logic
+
 - **Pure Domain Unit Tests**:
   - Test domain entities, value objects, and business rules without mocks, databases, or network calls.
   - Execute in milliseconds under `uv run pytest`.
 - **Integration Tests**:
-  - Test repository and adapter implementations against real backing services (e.g., PostgreSQL, Redis) using `testcontainers-python`.
+  - Test repository and adapter implementations against real backing services (e.g., PostgreSQL, Redis) using
+    `testcontainers-python`.
   - Avoid using SQLite as a test surrogate for PostgreSQL to eliminate dialect discrepancies.
 - **End-to-End / API Contract Tests**:
   - Verify complete use case flows through HTTP test clients with database transactions rolled back after each test.
 
 ### Rule 22: Table-Driven Testing & Invariant Verification
+
 - Use `@pytest.mark.parametrize` for table-driven edge case verification:
+
   ```python
   @pytest.mark.parametrize(
       ("amount", "rate", "expected"),
@@ -404,7 +494,9 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
       tax = calculate_tax(Money(amount, "EUR"), rate)
       assert tax.amount_cents == expected
   ```
-- Use property-based testing with `hypothesis` for financial formulas and mission-critical invariants to catch unforeseen edge cases across large input spaces.
+
+- Use property-based testing with `hypothesis` for financial formulas and mission-critical invariants to catch
+  unforeseen edge cases across large input spaces.
 
 ---
 
@@ -412,14 +504,19 @@ Design (DDD), Clean/Hexagonal Architecture, and the high-performance `uv` toolch
 
 Before submitting Python code for review or commit, verify:
 
-- [ ] **Mise Verification Tasks**: `mise.toml` defines required `verify`, `lint`, and `format:check` tasks delegating to `uv`.
+- [ ] **Mise Verification Tasks**: `mise.toml` defines required `verify`, `lint`, and `format:check` tasks delegating to
+      `uv`.
 - [ ] **Unified Verification**: Passes raw `mise run verify` cleanly with zero warnings or errors.
-- [ ] **Package Management**: Standardized exclusively on `uv`; dependencies managed via `uv add` and committed in `uv.lock`.
+- [ ] **Package Management**: Standardized exclusively on `uv`; dependencies managed via `uv add` and committed in
+      `uv.lock`.
 - [ ] **Formatting**: Passes `uv run ruff format --check .` cleanly.
 - [ ] **Linting**: Passes `uv run ruff check .` with zero errors or unhandled warnings.
 - [ ] **Type Safety**: Passes `uv run mypy .` (or `pyright`) in strict mode with zero `Any` in domain logic.
-- [ ] **Domain Purity**: Domain core entities and value objects have no imports of infrastructure or external frameworks.
-- [ ] **Invariants Encapsulated**: Business logic is encapsulated in rich domain models; value objects are immutable (`frozen=True`).
-- [ ] **Error Handling**: Domain exceptions inherit from a base domain error; low-level errors are chained with `from err`.
+- [ ] **Domain Purity**: Domain core entities and value objects have no imports of infrastructure or external
+      frameworks.
+- [ ] **Invariants Encapsulated**: Business logic is encapsulated in rich domain models; value objects are immutable
+      (`frozen=True`).
+- [ ] **Error Handling**: Domain exceptions inherit from a base domain error; low-level errors are chained with
+      `from err`.
 - [ ] **Concurrency**: Async functions avoid blocking I/O; timeouts bound all network operations; tasks use `TaskGroup`.
 - [ ] **Tests**: Unit and integration test suites pass cleanly under `uv run pytest`.

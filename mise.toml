@@ -5,31 +5,43 @@ MY_ENV_VAR = 'my_value'
 node = "lts"
 
 [tasks.lint]
-description = "Lint code with oxlint and shellcheck"
-depends = ["lint:sh"]
+description = "Lint code with oxlint, shellcheck, and rumdl"
+depends = ["lint:sh", "lint:md"]
 run = "pnpm oxlint --no-error-on-unmatched-pattern"
 
 [tasks."lint:sh"]
 description = "Lint shell scripts with shellcheck"
 run = "shellcheck bootstrap.sh reset.sh doctor.sh rsynch.sh lib/*.sh macOs-defaults/bootstrap.sh"
 
+[tasks."lint:md"]
+description = "Lint Markdown files with rumdl"
+run = "rumdl check ."
+
 [tasks.format]
-description = "Format code with oxfmt and shfmt"
-depends = ["format:sh"]
+description = "Format code with oxfmt, shfmt, and rumdl"
+depends = ["format:sh", "format:md"]
 run = "pnpm oxfmt"
 
 [tasks."format:sh"]
 description = "Format shell scripts with shfmt"
 run = "shfmt -w bootstrap.sh reset.sh doctor.sh rsynch.sh lib/*.sh macOs-defaults/bootstrap.sh"
 
+[tasks."format:md"]
+description = "Format Markdown files with rumdl"
+run = "rumdl fmt ."
+
 [tasks."format:check"]
-description = "Check code formatting with oxfmt and shfmt"
-depends = ["format:sh:check"]
+description = "Check code formatting with oxfmt, shfmt, and rumdl"
+depends = ["format:sh:check", "format:md:check"]
 run = "pnpm oxfmt --check"
 
 [tasks."format:sh:check"]
 description = "Check shell script formatting with shfmt"
 run = "shfmt -d bootstrap.sh reset.sh doctor.sh rsynch.sh lib/*.sh macOs-defaults/bootstrap.sh"
+
+[tasks."format:md:check"]
+description = "Check Markdown formatting with rumdl"
+run = "rumdl fmt --check ."
 
 [tasks.verify]
 description = "Run all verification checks (lint and format:check)"

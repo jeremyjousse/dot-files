@@ -1,6 +1,7 @@
 # AI Configuration (Gemini CLI)
 
-Custom prompt commands for the Gemini CLI. Shared agent skills, slash commands, subagents, and SDLC rules live in [`config/agents/`](../config/agents/README.md).
+Custom prompt commands for the Gemini CLI. Shared agent skills, slash commands, subagents, and SDLC rules live in
+[`config/agents/`](../config/agents/README.md).
 
 ## Directory Structure
 

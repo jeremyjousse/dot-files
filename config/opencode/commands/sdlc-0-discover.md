@@ -6,4 +6,5 @@ agent: sdlc-readonly
 
 Load and follow the `issue-discovery` skill for target: $ARGUMENTS
 
-Enforce Stage 0 boundaries strictly: read-only workspace, never apply `Status: To do`, never create branches or edit code, and wait for explicit user approval before writing to GitHub.
+Enforce Stage 0 boundaries strictly: read-only workspace, never apply `Status: To do`, never create branches or edit
+code, and wait for explicit user approval before writing to GitHub.

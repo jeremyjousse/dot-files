@@ -53,10 +53,12 @@ Detail any shortcuts flagged with rot warnings:
 ```
 
 ### 3. Unmanaged Debt Overview (TODO / FIXME / HACK)
+
 - Total unstructured comments found.
 - Top candidate items to formalize into `shortcut:` markers, convert into GitHub issues, or delete.
 
 ### 4. Debt Health Score & Recommendations
+
 - **Debt Health**: `<Healthy | Needs Maintenance | Critical Rot>`
 - **Total Debt Items**: `<count>`
 - **Rot Count**: `<count>`

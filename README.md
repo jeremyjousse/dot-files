@@ -27,7 +27,8 @@ Each key folder contains a dedicated `README.md` documenting its configuration a
 
 - **[`ai/`](ai/README.md)**: Gemini CLI prompt commands.
 - **[`config/`](config/)**: Tool and application configurations linked or synced into `$HOME`:
-  - **[`agents/`](config/agents/README.md)**: Centralized AI skills and universal instructions shared across OpenCode, Pi, and GitHub Copilot CLI.
+  - **[`agents/`](config/agents/README.md)**: Centralized AI skills and universal instructions shared across OpenCode,
+    Pi, and GitHub Copilot CLI.
   - **[`alacritty/`](config/alacritty/README.md)**: Fast GPU-accelerated terminal emulator configuration.
   - **[`gemini/`](config/gemini/README.md)**: Google Gemini Code Assist and CLI settings.
   - **[`gh-dash/`](config/gh-dash/README.md)**: GitHub CLI terminal dashboard for PRs and issues.
@@ -38,12 +39,14 @@ Each key folder contains a dedicated `README.md` documenting its configuration a
   - **[`nix-darwin/`](config/nix-darwin/README.md)**: Nix-darwin system configuration.
   - **[`nushell/`](config/nushell/README.md)**: Nushell configuration and scripts.
   - **[`nvim/`](config/nvim/README.md)**: Neovim configuration using `lazy.nvim`.
-  - **[`opencode/`](config/opencode/README.md)**: OpenCode harness settings, commands, capability-tier agents, and MCP server configuration.
+  - **[`opencode/`](config/opencode/README.md)**: OpenCode harness settings, commands, capability-tier agents, and MCP
+    server configuration.
   - **[`starship/`](config/starship/README.md)**: Starship cross-shell prompt configuration.
   - **[`vscode/`](config/vscode/README.md)**: Visual Studio Code settings, extensions, and snippets.
   - **[`zellij/`](config/zellij/README.md)**: Terminal workspace and multiplexer configuration.
   - **[`zsh/`](config/zsh/README.md)**: Zsh configuration, Oh My Zsh plugins, and custom aliases.
-- **[`install/`](install/README.md)**: Homebrew bundle manifests (`Brewfile`, `CaskBrewfile`, `MasBrewfile`, `VscodeBrewfile`) for CLI tools, runtimes, casks, and extensions.
+- **[`install/`](install/README.md)**: Homebrew bundle manifests (`Brewfile`, `CaskBrewfile`, `MasBrewfile`,
+  `VscodeBrewfile`) for CLI tools, runtimes, casks, and extensions.
 - **[`lib/`](lib/README.md)**: Shell automation libraries, symlink helpers, and dependency installers.
 - **[`macOs-defaults/`](macOs-defaults/README.md)**: macOS system preferences and sensible defaults scripts.
 
@@ -58,6 +61,21 @@ This environment includes tooling and configurations for local AI coding assista
     and `get_savings` tools for agent queries.
   - Package: installed via Homebrew (`install/Brewfile`).
 - **[rtk](https://www.rtk-ai.app/)**: CLI proxy reducing LLM token consumption for shell commands.
+
+## Quality Checks
+
+Prerequisites installed via Homebrew (`install/Brewfile`) and `mise` (`mise.toml`):
+
+- `mise`, `node` (`pnpm`), `rumdl`, `shellcheck`, `shfmt`
+
+Run local lint and format checks via `mise`:
+
+```bash
+mise run verify        # Run lint and format:check
+mise run lint          # Run oxlint, shellcheck (lint:sh), and rumdl check (lint:md)
+mise run format:check  # Check oxfmt, shfmt (format:sh:check), and rumdl fmt --check (format:md:check)
+mise run format        # Auto-format code, shell scripts, and Markdown with rumdl fmt
+```
 
 ## Inspirations
 

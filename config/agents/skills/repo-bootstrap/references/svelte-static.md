@@ -1,6 +1,7 @@
 # Profile: `svelte-static`
 
-Target stack: **Svelte 5** + **SvelteKit 2** (`@sveltejs/adapter-static`) + **Tailwind CSS 4** + **TypeScript (strict)** + **Vitest** (+ optional Playwright).
+Target stack: **Svelte 5** + **SvelteKit 2** (`@sveltejs/adapter-static`) + **Tailwind CSS 4** +
+**TypeScript (strict)** + **Vitest** (+ optional Playwright).
 
 Align coding conventions with `svelte-best-practices`, `tailwind-best-practices`, and `typescript-best-practices`.
 
@@ -8,7 +9,8 @@ Align coding conventions with `svelte-best-practices`, `tailwind-best-practices`
 
 ## 1. Canonical Oxc & TypeScript Configuration
 
-*(Canonical JS/TS/Svelte Oxc baseline; `tauri-svelte.md` inherits this baseline and only adds Rust/Tauri ignore patterns.)*
+*(Canonical JS/TS/Svelte Oxc baseline; `tauri-svelte.md` inherits this baseline and only adds Rust/Tauri ignore
+patterns.)*
 
 `.oxlintrc.json`:
 
@@ -59,6 +61,7 @@ Align coding conventions with `svelte-best-practices`, `tailwind-best-practices`
  "sortTailwindcss": {},
  "svelte": {},
  "ignorePatterns": [
+  "**/*.md",
   ".DS_Store",
   "node_modules",
   "/build",
@@ -86,8 +89,10 @@ Align coding conventions with `svelte-best-practices`, `tailwind-best-practices`
 - `"format": "oxfmt"`
 - `"format:check": "oxfmt --check"`
 - `"test": "vitest run"`
-- Pin `"packageManager": "pnpm@<version>"` and harden `.npmrc` (e.g., `strict-peer-dependencies=true`, `ignore-scripts=true` unless required).
-- Remove `.prettierrc*`, `.prettierignore`, `.eslintrc*`, `eslint.config.*`, and obsolete `prettier*` / `eslint*` devDependencies.
+- Pin `"packageManager": "pnpm@<version>"` and harden `.npmrc` (e.g., `strict-peer-dependencies=true`,
+  `ignore-scripts=true` unless required).
+- Remove `.prettierrc*`, `.prettierignore`, `.eslintrc*`, `eslint.config.*`, and obsolete `prettier*` / `eslint*`
+  devDependencies.
 
 ---
 
@@ -99,22 +104,47 @@ Run `sync` before `check`, `test`, and `build` so parallel tasks never race on `
 [tools]
 node = "lts"
 pnpm = "latest"
+rumdl = "latest"
 
 [tasks.sync]
 description = "Generate SvelteKit types and routes"
 run = "pnpm sync"
 
-[tasks.lint]
-description = "Lint code with oxlint"
+[tasks."lint:web"]
+description = "Lint frontend code with oxlint"
 run = "pnpm lint"
 
-[tasks.format]
-description = "Format code with oxfmt"
+[tasks."lint:md"]
+description = "Lint Markdown files with rumdl"
+run = "rumdl check ."
+
+[tasks.lint]
+description = "Lint frontend and Markdown codebases"
+depends = ["lint:web", "lint:md"]
+
+[tasks."format:web"]
+description = "Format frontend code with oxfmt"
 run = "pnpm format"
 
-[tasks."format:check"]
-description = "Check code formatting with oxfmt"
+[tasks."format:md"]
+description = "Format Markdown files with rumdl"
+run = "rumdl fmt ."
+
+[tasks.format]
+description = "Format frontend and Markdown codebases"
+depends = ["format:web", "format:md"]
+
+[tasks."format:web:check"]
+description = "Check frontend formatting with oxfmt"
 run = "pnpm format:check"
+
+[tasks."format:md:check"]
+description = "Check Markdown formatting with rumdl"
+run = "rumdl fmt --check ."
+
+[tasks."format:check"]
+description = "Check formatting across frontend and Markdown codebases"
+depends = ["format:web:check", "format:md:check"]
 
 [tasks.check]
 description = "Type-check code with svelte-check"
@@ -248,6 +278,36 @@ Done in 323ms using pnpm v12.4.2
 PASS (42) FAIL (0)
 """
 expected = "PASS (42) FAIL (0)"
+
+[filters.rumdl]
+description = "Compact rumdl check and fmt output while preserving diagnostics"
+match_command = "^rumdl\\s+(check|fmt)\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^\\s*$",
+  "^Success: No issues found in ",
+]
+on_empty = "rumdl: ok"
+max_lines = 40
+truncate_lines_at = 140
+
+[[tests.rumdl]]
+name = "condenses clean rumdl output"
+input = """
+
+Success: No issues found in 24 files (12ms)
+"""
+expected = "rumdl: ok"
+
+[[tests.rumdl]]
+name = "preserves rumdl violations"
+input = """
+README.md:10:1: [MD022] Expected 1 blank line below heading [*]
+
+Issues: Found 1 issues in 1 file (8ms)
+"""
+expected = """README.md:10:1: [MD022] Expected 1 blank line below heading [*]
+Issues: Found 1 issues in 1 file (8ms)"""
 ```
 
 ---
@@ -255,31 +315,44 @@ expected = "PASS (42) FAIL (0)"
 ## 4. Target Architecture Rules (for `AGENTS.md`)
 
 - **Svelte 5 Runes Mode & Performance**:
-  - Use `$state`, `$derived`, `$props`, `$bindable`, `{#snippet}`, `{@render}`, and DOM event attributes (`onclick={...}`). Do NOT use legacy `export let`, `$:`, `<slot />`, or `on:click`.
-  - Use `$state.raw(...)` for large read-mostly collections/datasets (tables, catalogs, GeoJSON) to avoid deep reactive proxy overhead.
+  - Use `$state`, `$derived`, `$props`, `$bindable`, `{#snippet}`, `{@render}`, and DOM event attributes
+    (`onclick={...}`). Do NOT use legacy `export let`, `$:`, `<slot />`, or `on:click`.
+  - Use `$state.raw(...)` for large read-mostly collections/datasets (tables, catalogs, GeoJSON) to avoid deep reactive
+    proxy overhead.
   - Never replace `$derived` with `$effect` synchronization.
 - **Strict TypeScript & Boundary Validation**:
   - Enable `strict`, `noUncheckedIndexedAccess`, and `verbatimModuleSyntax`; disallow `any` in production code.
-  - Validate untrusted external boundaries (URL search params, `localStorage`, JSON payloads, API responses) with a runtime schema (`valibot` or `zod`) rather than unsafe `as Type` assertions.
+  - Validate untrusted external boundaries (URL search params, `localStorage`, JSON payloads, API responses) with a
+    runtime schema (`valibot` or `zod`) rather than unsafe `as Type` assertions.
 - **Pragmatic Component & Feature Layout**:
   - `src/lib/ui/` (`atoms/`, `molecules/`, `organisms/`): shared reusable UI primitives.
-  - `src/lib/features/<feature>/`: domain/feature-colocated components, states (`*State.svelte.ts` via `setContext`/`getContext`), and helpers (avoid rigid atomic splits inside features).
+  - `src/lib/features/<feature>/`: domain/feature-colocated components, states (`*State.svelte.ts` via
+    `setContext`/`getContext`), and helpers (avoid rigid atomic splits inside features).
   - `src/routes/`: thin page/layout orchestrators delegating logic to `$lib`.
-  - **No Barrel Files**: Avoid `index.ts` re-export barrels that degrade Vite tree-shaking and HMR; import concrete modules directly.
+  - **No Barrel Files**: Avoid `index.ts` re-export barrels that degrade Vite tree-shaking and HMR; import concrete
+    modules directly.
 - **Static Rendering (`@sveltejs/adapter-static`) & Bundle Efficiency**:
   - Set `export const prerender = true;` in `src/routes/+layout.ts`.
-  - Prefix internal static asset paths and manual links with `base` from `$app/paths` when deployed to a subpath (e.g., GitHub Pages).
-  - Configure `fallback: '404.html'` in `svelte.config.js` when SPA fallback is needed, and prefer `@sveltejs/enhanced-img` for static image optimization.
-- **Testing**: Unit/component tests with Vitest + `@testing-library/svelte` for non-trivial logic; Playwright E2E in `playwright/` when configured.
+  - Prefix internal static asset paths and manual links with `base` from `$app/paths` when deployed to a subpath (e.g.,
+    GitHub Pages).
+  - Configure `fallback: '404.html'` in `svelte.config.js` when SPA fallback is needed, and prefer
+    `@sveltejs/enhanced-img` for static image optimization.
+- **Testing**: Unit/component tests with Vitest + `@testing-library/svelte` for non-trivial logic; Playwright E2E in
+  `playwright/` when configured.
 
 ---
 
 ## 5. GitHub Workflows (`.github/workflows/`)
 
 - **`pull_request.yml`**:
-  - Top-level `permissions: contents: read`, `concurrency: { group: pr-${{ github.head_ref }}, cancel-in-progress: true }`, `timeout-minutes: 20`.
-  - Setup via `actions/checkout` -> `jdx/mise-action` -> `pnpm install --frozen-lockfile` -> `mise run verify` (+ Playwright E2E if configured).
+  - Top-level `permissions: contents: read`,
+    `concurrency: { group: pr-${{ github.head_ref }}, cancel-in-progress: true }`, `timeout-minutes: 20`.
+  - Setup via `actions/checkout` -> `jdx/mise-action` -> `pnpm install --frozen-lockfile` -> `mise run verify` (+
+    Playwright E2E if configured).
 - **`main.yml`** (if GitHub Pages deployment):
-  - `permissions: { contents: read, pages: write, id-token: write }`, `concurrency: { group: pages, cancel-in-progress: true }`, `timeout-minutes: 20`.
-  - Setup via `jdx/mise-action` -> `pnpm install --frozen-lockfile` -> `mise run build` -> copy `build/index.html` to `build/404.html` if needed -> `actions/upload-pages-artifact` + `actions/deploy-pages`.
-- **`release.yml`** (optional): `concurrency: { group: release, cancel-in-progress: false }`, `semantic-release` on `main`.
+  - `permissions: { contents: read, pages: write, id-token: write }`,
+    `concurrency: { group: pages, cancel-in-progress: true }`, `timeout-minutes: 20`.
+  - Setup via `jdx/mise-action` -> `pnpm install --frozen-lockfile` -> `mise run build` -> copy `build/index.html` to
+    `build/404.html` if needed -> `actions/upload-pages-artifact` + `actions/deploy-pages`.
+- **`release.yml`** (optional): `concurrency: { group: release, cancel-in-progress: false }`, `semantic-release` on
+  `main`.

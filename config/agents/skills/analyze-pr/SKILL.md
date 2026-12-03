@@ -28,17 +28,22 @@ contracts (`AGENTS.md`) and personal engineering notes from the Obsidian vault.
 ### 1. Resolve PR & Repository Context
 
 - If a PR number or URL is provided, inspect it directly:
+
   ```bash
   rtk gh pr view <pr-number-or-url> --json number,title,body,author,baseRefName,headRefName,labels,files,url,state
   rtk gh pr diff <pr-number-or-url>
   ```
+
 - If no PR argument is provided, resolve the current branch PR:
+
   ```bash
   rtk gh pr view --json number,title,body,author,baseRefName,headRefName,labels,files,url,state
   rtk gh pr diff
   ```
+
 - Inspect linked issues (`rtk gh issue view <issue-id>`) when referenced in the PR body/title, and read `AGENTS.md` in
   the repository root to extract architecture contracts, testing policies, and scope rules.
+
 - When tracing callers or cross-cutting references outside the diff hunk, inspect surrounding code using `rtk rg` or
   `rtk git show` / `rtk git diff`.
 
@@ -47,10 +52,9 @@ contracts (`AGENTS.md`) and personal engineering notes from the Obsidian vault.
 - Use `~/Mon Drive/Obsidian` as the vault. Resolve `~` to the current user's home directory.
 - Request access to the vault through the current harness when necessary.
   Copilot requires its own authorization; OpenCode permissions do not authorize Copilot access.
-- Verify that the vault exists and is readable.
-  If the vault is unavailable or access is denied, report the exact reason in Section 6.
-  Continue PR analysis without vault grounding, links, or synchronization proposals. Never interpret unavailable notes as absent concepts.
-  Never bypass an access denial or silently choose another directory.
+- Verify that the vault exists and is readable. If the vault is unavailable or access is denied, report the exact reason
+  in Section 6. Continue PR analysis without vault grounding, links, or synchronization proposals. Never interpret
+  unavailable notes as absent concepts. Never bypass an access denial or silently choose another directory.
 - When available, scan markdown files in the vault for:
   - Filename and note `title` (YAML frontmatter or H1)
   - `aliases` and `tags` (YAML frontmatter)
@@ -111,8 +115,10 @@ compare each candidate against the vault index (`title`, `aliases`, `tags`, head
 3. **`CREATE` (Propose New Atomic Note)**:
    - The concept is genuinely absent from the vault (no matching title, alias, tag, or heading) and is
      reusable beyond this single PR.
+
    - Action: Propose creating a new atomic note inside the vault with YAML frontmatter and
      `[[wikilinks]]` to related vault notes:
+
      ```markdown
      ---
      title: <Atomic Concept Title>

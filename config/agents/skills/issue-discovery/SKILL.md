@@ -82,7 +82,9 @@ After explicit user validation:
 2. **Create or Update Draft via Stdin Heredoc**:
    - Always pass the Markdown body via single-quoted stdin heredoc (`--body-file - <<'EOF'`) to prevent shell backtick
      expansion.
+
    - If the repository lacks `Status: Refinement :page_facing_up:`, omit `--label` or `--add-label` from the command.
+
    - **New Issue (from raw idea)**:
 
      ```bash

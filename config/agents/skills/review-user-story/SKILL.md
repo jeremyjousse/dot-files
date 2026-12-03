@@ -29,10 +29,11 @@ Verify that the User Story respects the following language, title, and structure
 
 - **Language**:
   - MUST be written entirely in English.
-  - If the issue was drafted in another language (e.g., French), translate and rewrite all sections and the title in English during
-    refinement.
+  - If the issue was drafted in another language (e.g., French), translate and rewrite all sections and the title in
+    English during refinement.
 - **Issue Title**:
-  - MUST be written in plain imperative English (e.g., `Add ...`, `Fix ...`, `Refine ...`, `Update ...`). Do NOT use Conventional Commit prefixes unless explicitly instructed.
+  - MUST be written in plain imperative English (e.g., `Add ...`, `Fix ...`, `Refine ...`, `Update ...`). Do NOT use
+    Conventional Commit prefixes unless explicitly instructed.
   - Must be typo-free and use clean sentence casing without trailing punctuation.
   - Must accurately correlate with the core objective and deliverables defined in `## Tasks & scope`.
 - **## context**:
@@ -61,14 +62,17 @@ Based on your analysis, take the appropriate action below:
 
 ### Scenario A: The User Story is incomplete, ambiguous, or lacks detail
 
-If the User Story is missing mandatory sections, has title issues (typos, casing, non-imperative phrasing, scope mismatch), has a context longer than 2 lines, or needs more clarification to be
-actionable:
+If the User Story is missing mandatory sections, has title issues (typos, casing, non-imperative phrasing, scope
+mismatch), has a context longer than 2 lines, or needs more clarification to be actionable:
 
 1. **Identify the gaps**: State clearly which sections, title elements, or details are missing or misaligned.
+
 2. **Ask max 3 questions**: Formulate precisely three (~3) targeted questions to scope, clarify, and complete the User
    Story.
-3. **Propose refined content**: Propose an improved title (in plain imperative English) and an English-written issue body adhering strictly to the 3 mandatory
-   sections (`## context`, `## Tasks & scope`, `## Out of Scope`). Once validated by the user, update the issue:
+
+3. **Propose refined content**: Propose an improved title (in plain imperative English) and an English-written issue
+   body adhering strictly to the 3 mandatory sections (`## context`, `## Tasks & scope`, `## Out of Scope`). Once
+   validated by the user, update the issue:
 
    ```bash
    gh issue edit <issue_number> --title "<refined_title>" --body "<refined_body>" --remove-label "Status: Refinement :page_facing_up:" --add-label "Status: To do :computer:"
@@ -83,6 +87,7 @@ If all sections are present, the context is <= 2 lines, tasks are clear, and out
 1. **Title Check & Update**:
 
    - Verify that the issue title is written in plain imperative English, typo-free, and correlated with the scope.
+
    - If the title requires corrections, update it alongside the status label:
 
      ```bash

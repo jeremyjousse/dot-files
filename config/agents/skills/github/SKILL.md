@@ -101,11 +101,14 @@ Standard status and type labels:
 ### Branch Creation Rule
 
 - NEVER create or switch to a branch automatically.
+
 - Do not propose or create a branch during an issue review/refinement request. Branch creation belongs to Stage 2 and
   requires an explicit instruction from the user to develop the issue.
+
 - When development is requested, always propose the branch name first (e.g., `feat/<issue-id>-<name>`,
   `fix/<issue-id>-<name>`, `chore/<issue-id>-<name>`) and **wait for the user's explicit validation** before creating it
   (`git checkout -b <branch>`).
+
 - **Issue Status Transition**: Immediately upon creating the branch and starting development, update the issue status
   label:
 
@@ -117,10 +120,14 @@ Standard status and type labels:
 
 - DO NOT commit directly or automatically after code modifications or tests.
 - Present `rtk git status` and the list of modified/added/deleted files so the user has time to inspect them.
-- State the expected semver impact (`none` | `patch` | `minor` | `major`) and propose a ready-to-run `git commit -F - <<'EOF'` Conventional Commit block (without any AI `Co-authored-by` trailer unless explicitly requested):
-  - **Header**: `<type>(<scope>): <precise summary>` (use `<type>(<scope>)!: <precise summary>` when a major version migration is required).
+- State the expected semver impact (`none` | `patch` | `minor` | `major`) and propose a ready-to-run
+  `git commit -F - <<'EOF'` Conventional Commit block (without any AI `Co-authored-by` trailer unless explicitly
+  requested):
+  - **Header**: `<type>(<scope>): <precise summary>` (use `<type>(<scope>)!: <precise summary>` when a major version
+    migration is required).
   - **Body**: A blank line followed by a multi-line explanation of what changed, why, and caller/config impact.
-  - **Breaking Change Footer**: Whenever a major version migration is needed, include both `!` in the header AND a `BREAKING CHANGE: <migration details>` footer (`@semantic-release/commit-analyzer` compatibility).
+  - **Breaking Change Footer**: Whenever a major version migration is needed, include both `!` in the header AND a
+    `BREAKING CHANGE: <migration details>` footer (`@semantic-release/commit-analyzer` compatibility).
 - **Wait for the user's explicit approval of the files and proposed commit message** before executing `git commit`.
 
 ---
@@ -138,7 +145,9 @@ Standard status and type labels:
    rtk gh issue view <issue_number>
    ```
 
-2. Verify quality and tests (run `rtk mise run verify` or commands in `AGENTS.md`) and check commits for breaking changes or semver impact.
+2. Verify quality and tests (run `rtk mise run verify` or commands in `AGENTS.md`) and check commits for breaking
+   changes or semver impact.
+
 3. Push current branch to remote (only after explicit user confirmation):
 
    ```bash
@@ -147,7 +156,9 @@ Standard status and type labels:
 
 ### Creating a Pull Request
 
-- Create the PR with a Conventional Commit title, issue reference, and structured plain prose/bullet sections via `--body-file - <<'EOF'`—list only covered items, omit uncovered ones, and NEVER include Markdown checkboxes (`- [ ]` / `- [x]`):
+- Create the PR with a Conventional Commit title, issue reference, and structured plain prose/bullet sections via
+  `--body-file - <<'EOF'`—list only covered items, omit uncovered ones, and NEVER include Markdown checkboxes (`- [ ]` /
+  `- [x]`):
 
   ```bash
   gh pr create --title "<type>(<scope>): <summary>" --body-file - <<'EOF'
@@ -171,8 +182,11 @@ Standard status and type labels:
   EOF
   ```
 
-- **Post-create validation**: Verify immediately that the PR body is non-empty (`rtk gh pr view --json url,body`); if empty or incomplete, repair via `gh pr edit --body-file - <<'EOF'`.
+- **Post-create validation**: Verify immediately that the PR body is non-empty (`rtk gh pr view --json url,body`); if
+  empty or incomplete, repair via `gh pr edit --body-file - <<'EOF'`.
+
 - **Title conventions**: Match Conventional Commits (`feat: ...`, `fix: ...`, `refactor: ...`).
+
 - **Return the PR URL** to the user upon creation.
 
 ### Monitoring & Reviewing PRs

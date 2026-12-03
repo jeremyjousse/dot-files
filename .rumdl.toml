@@ -1,0 +1,13 @@
+[global]
+exclude = ["CHANGELOG.md"]
+respect-gitignore = true
+
+[per-file-ignores]
+"config/opencode/commands/*.md" = ["MD041"]
+"config/pi/prompts/*.md" = ["MD041"]
+
+[MD013]
+line-length = 120
+code-blocks = false
+tables = false
+reflow = true

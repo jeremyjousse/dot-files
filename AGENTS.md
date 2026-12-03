@@ -85,7 +85,8 @@ verifying working tree changes so diagnostics and exit-0 warnings are never hidd
   mise run format:check
   ```
 
-  *(Underlying tools: `pnpm oxfmt --check` and `shfmt -d` via `format:sh:check`)*
+  *(Underlying tools: `pnpm oxfmt --check`, `shfmt -d` via `format:sh:check`, and `rumdl fmt --check .` via
+  `format:md:check`)*
 
 - **Format Code**:
 
@@ -93,18 +94,20 @@ verifying working tree changes so diagnostics and exit-0 warnings are never hidd
   rtk mise run format
   ```
 
-  *(Underlying tools: `pnpm oxfmt` and `shfmt -w` via `format:sh`)*
+  *(Underlying tools: `pnpm oxfmt`, `shfmt -w` via `format:sh`, and `rumdl fmt .` via `format:md`)*
 
-- **Lint Check** (JavaScript / repository root and `.sh` scripts):
+- **Lint Check** (JavaScript/JSON, shell scripts, and Markdown):
 
   ```bash
   mise run lint
   ```
 
-  *(Underlying tools: `pnpm oxlint` and `shellcheck` via `lint:sh`)*
+  *(Underlying tools: `pnpm oxlint`, `shellcheck` via `lint:sh`, and `rumdl check .` via `lint:md`)*
 
 - **Typecheck**: `None (N/A)`
+
 - **Test**: `None (N/A - dotfiles repository, do not run test suites)`
+
 - **Build**: `None (N/A)`
 
 ---
@@ -115,10 +118,10 @@ Whenever new configuration files or directories are introduced under `config/`:
 
 1. **Bootstrap Symlinking & Syncing**: Ensure `bootstrap.sh` contains the corresponding `link_config_files`,
    `copy_config_files`, or `sync_config_folder` entry to deploy the file/folder to its expected location under `$HOME`.
-2. **AI Agent & OpenCode Configuration**: Changes under `config/opencode/` (symlinked) hot-reload on save in OpenCode V2;
-   changes under `config/agents/` must be mirrored to `~/.agents/` with `mise run sync:agents` (or `make sync-agents`)
-   before OpenCode reloads them (use `/reload` to force a full reload; do not tell the user to restart OpenCode). Inform
-   the user if other active AI assistants (Pi, GitHub Copilot CLI) require a session restart.
+2. **AI Agent & OpenCode Configuration**: Changes under `config/opencode/` (symlinked) hot-reload on save in OpenCode
+   V2; changes under `config/agents/` must be mirrored to `~/.agents/` with `mise run sync:agents` (or
+   `make sync-agents`) before OpenCode reloads them (use `/reload` to force a full reload; do not tell the user to
+   restart OpenCode). Inform the user if other active AI assistants (Pi, GitHub Copilot CLI) require a session restart.
 
 ---
 
@@ -129,12 +132,16 @@ Whenever new configuration files or directories are introduced under `config/`:
   in `.releaserc.json`.
   - Types: `feat`, `fix`, `chore`, `refactor`, `docs`, `style` (`fix`/`perf` -> `patch`, `feat` -> `minor`, breaking
     changes -> `major`, other non-breaking types -> `none`).
+
   - Recommended scopes: `opencode`, `zsh`, `git`, `nvim`, `ghostty`, `alacritty`, `brew`, `install`, `scripts`.
+
   - **Multi-line Bodies**: After `<type>(<scope>): <precise summary>`, leave a blank line and include a multi-line body
     explaining what changed, why, and caller/config impact (`git commit -F - <<'EOF'`).
+
   - **Breaking Changes**: Whenever a major version migration is needed, include **both** `!` in the header
     (`<type>(<scope>)!: <summary>`) AND a `BREAKING CHANGE: <migration details>` footer so
     `@semantic-release/commit-analyzer` triggers a major release.
+
   - Example:
 
     ```text

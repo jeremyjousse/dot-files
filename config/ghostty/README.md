@@ -1,6 +1,7 @@
 # Ghostty Configuration
 
-[Ghostty](https://ghostty.org/) is a fast, feature-rich, and cross-platform terminal emulator that uses GPU acceleration.
+[Ghostty](https://ghostty.org/) is a fast, feature-rich, and cross-platform terminal emulator that uses GPU
+acceleration.
 
 ## Overview
 

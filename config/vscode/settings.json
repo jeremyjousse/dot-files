@@ -41,7 +41,7 @@
 	"shfmt.executablePath": "/opt/homebrew/bin/shfmt",
 	"[AMPscript]": {},
 	"[markdown]": {
-		"editor.defaultFormatter": "DavidAnson.vscode-markdownlint"
+		"editor.defaultFormatter": "rvben.rumdl"
 	},
 	"[html]": {
 		"editor.defaultFormatter": "esbenp.prettier-vscode"
