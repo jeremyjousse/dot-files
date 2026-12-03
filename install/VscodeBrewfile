@@ -56,8 +56,8 @@ vscode "streetsidesoftware.code-spell-checker-french"
 # Oxc (https://marketplace.visualstudio.com/items?itemName=oxc.oxc-vscode) Fast JavaScript and TypeScript linter and formatter
 vscode "oxc.oxc-vscode"
 
-# Markdownlint (https://marketplace.visualstudio.com/items?itemName=davidanson.vscode-markdownlint) Markdown linting and style checking for Visual Studio Code
-vscode "davidanson.vscode-markdownlint"
+# rumdl (https://marketplace.visualstudio.com/items?itemName=rvben.rumdl) Markdown linting and formatting for Visual Studio Code
+vscode "rvben.rumdl"
 
 # ShellCheck (https://marketplace.visualstudio.com/items?itemName=timonwong.shellcheck) integrates ShellCheck into VS Code, a linter for Shell scripts
 vscode "timonwong.shellcheck"

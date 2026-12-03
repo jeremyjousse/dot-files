@@ -11,7 +11,8 @@ fonts, and Visual Studio Code extensions needed for a complete developer environ
 
 - **`Brewfile`**: Primary Homebrew bundle containing CLI tools and package managers:
   - **Taps**: Third-party tap repositories (e.g. Databricks, FluxCD).
-  - **Shells & Prompts**: Shells, completions, prompts, and workspace managers (`carapace`, `starship`, `zellij`, `zoxide`).
+  - **Shells & Prompts**: Shells, completions, prompts, and workspace managers (`carapace`, `starship`, `zellij`,
+    `zoxide`).
   - **CLI Navigation & File Utilities**: Modern CLI tools (`bat`, `diffnav`, `dust`, `fd`, `git-delta`, `jq`, `kondo`,
     `lsd`, `ripgrep`, `tailspin`, `worktrunk`, `yq`).
   - **Shell Editors**: Terminal text editors (`helix`).
@@ -20,14 +21,15 @@ fonts, and Visual Studio Code extensions needed for a complete developer environ
     `helm`, `kubectl`, `kubectx`, `podman`, `podman-compose`).
   - **AI & Agent Tools**: Local AI coding assistants and proxies (`codeburn`, `herdr`, `llmfit`, `rtk`).
   - **Cloud & SaaS CLIs**: Cloud platform CLIs (`databricks`, `gh`).
-  - **Code Quality & Linters**: Linters and formatters (`markdownlint-cli2`, `shellcheck`, `shfmt`).
+  - **Code Quality & Linters**: Linters and formatters (`rumdl`, `shellcheck`, `shfmt`).
   - **System, Security & Networking**: System tools and network utilities (`dockutil`, `gnupg`, `mas`, `wrk`).
   - **Libraries & Compilers**: Shared libraries and build tools (`ffmpeg`, `graphviz`, `pkg-config`).
 - **`CaskBrewfile`**: GUI applications, tools, and fonts managed via Homebrew Cask:
   - **Browsers**: Developer and primary web browsers (`firefox@developer-edition`, `google-chrome`).
   - **Terminals**: Terminal emulators and multiplexers (`cmux`, `ghostty`).
   - **Development & IDEs**: IDEs and toolbox managers (`jetbrains-toolbox`, `visual-studio-code`).
-  - **Developer Tools**: API clients, dev utilities, cloud tools, container GUIs (`bruno`, `devtoys`, `gcloud-cli`, `jdk-mission-control`, `podman-desktop`).
+  - **Developer Tools**: API clients, dev utilities, cloud tools, container GUIs (`bruno`, `devtoys`, `gcloud-cli`,
+    `jdk-mission-control`, `podman-desktop`).
   - **Productivity & Notes**: Cloud storage and knowledge management (`google-drive`, `obsidian`).
   - **macOS Utilities & Automation**: Mac automation and shortcut managers (`hammerspoon`, `hyperkey`, `keyclu`).
   - **Security & Passwords**: Password managers (`1password@7`).
@@ -35,7 +37,8 @@ fonts, and Visual Studio Code extensions needed for a complete developer environ
   - **Fonts**: Patched fonts for terminal glyphs (`font-fira-code-nerd-font`, `font-meslo-lg-nerd-font`).
 - **`MasBrewfile`**: Mac App Store packages managed via `mas`.
 - **`VscodeBrewfile`**: Curated Visual Studio Code extensions.
-- **`ProfessionalBrewfile`** *(optional, uncommitted)*: Supplementary Homebrew bundle for work-specific or proprietary tools.
+- **`ProfessionalBrewfile`** *(optional, uncommitted)*: Supplementary Homebrew bundle for work-specific or proprietary
+  tools.
 
 The CLI bundle includes **CodeBurn**, for tracking local AI token usage and costs, and **rtk**, a CLI proxy that
 reduces LLM token consumption. CodeBurn is available through the `cb` shell alias (`cb status`, `cb overview`,

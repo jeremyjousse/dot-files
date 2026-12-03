@@ -5,7 +5,8 @@ description: Inspect git diff with caller-aware analysis, run quality verificati
 
 # Code Review & Verification Skill
 
-This skill performs Stage 4 pre-commit verification and caller-aware code review on working tree diffs, paths, commits, or branches.
+This skill performs Stage 4 pre-commit verification and caller-aware code review on working tree diffs, paths, commits,
+or branches.
 
 ---
 
@@ -23,7 +24,9 @@ Resolve the diff from the provided target (or default to the working tree):
 
 ## 2. Automated Quality Checks (Fail-Fast & Warning-Aware)
 
-Run the project verification suite using **raw commands without `rtk`** before reviewing code so RTK condensation or truncation never hides diagnostics (keep `rtk` for git, search, and GitHub inspection). Stop early if compilation, linting, formatting, or tests fail:
+Run the project verification suite using **raw commands without `rtk`** before reviewing code so RTK condensation or
+truncation never hides diagnostics (keep `rtk` for git, search, and GitHub inspection). Stop early if compilation,
+linting, formatting, or tests fail:
 
 1. **Standardized Task Runner**: Prioritize `mise` tasks directly:
 
@@ -32,18 +35,28 @@ Run the project verification suite using **raw commands without `rtk`** before r
    ```
 
    Or isolate failures with `mise run lint`, `mise run format:check`, and `mise run check`.
-2. **Fallback to `AGENTS.md`**: If no `mise` verification task exists, run all quality commands defined under `## Quality Commands` in `AGENTS.md` directly without `rtk`.
+
+2. **Fallback to `AGENTS.md`**: If no `mise` verification task exists, run all quality commands defined under
+   `## Quality Commands` in `AGENTS.md` directly without `rtk`.
+
 3. **Full Stream Inspection (Exit-0 Warnings)**:
-   - Inspect **full stdout and stderr** for warning-level diagnostics even when commands exit `0` across all supported ecosystems:
+   - Inspect **full stdout and stderr** for warning-level diagnostics even when commands exit `0` across all supported
+     ecosystems:
      - **Rust**: `cargo::*` manifest lints, `cargo:warning=`, `rustc`, and `clippy` warnings
      - **JS / TS / Svelte**: `oxlint`, `eslint`, `svelte-check` (`Warning:`), `tsc`, and `vite` warnings
      - **Apple / Swift**: `xcodebuild` / `swiftc` (`warning:` lines, script/target warnings)
      - **Python**: `ruff`, `mypy` / `pyright`, and `pytest` warnings
      - **Go & Shell**: `go vet` / `go test` / compiler warnings, `shellcheck`, `shfmt`, and `oxfmt`
+
 4. **Warning Diff Cross-Reference**:
    - Cross-reference every emitted warning against the diff (aligned with the `deslop-please` rule below):
-     - **Diff-Scoped Warnings**: Warnings introduced in or affecting touched files, manifests (`Cargo.toml`, `package.json`, `pyproject.toml`, `project.yml`), or downstream targets impacted by the diff MUST be classified as `[Must fix]` (broken manifest/contract, safety/lint denial risk) or `[Should fix]` (introduced compiler, lint, type, unused-item, or a11y warnings).
-     - **Pre-Existing Baseline Warnings**: Unrelated baseline warnings already on `main` are non-blocking (unless `verify` exits non-zero), but MUST NEVER be silently dropped—surface all of them in the dedicated `Tooling Warnings (Pre-existing)` block.
+     - **Diff-Scoped Warnings**: Warnings introduced in or affecting touched files, manifests (`Cargo.toml`,
+       `package.json`, `pyproject.toml`, `project.yml`), or downstream targets impacted by the diff MUST be classified
+       as `[Must fix]` (broken manifest/contract, safety/lint denial risk) or `[Should fix]` (introduced compiler, lint,
+       type, unused-item, or a11y warnings).
+     - **Pre-Existing Baseline Warnings**: Unrelated baseline warnings already on `main` are non-blocking (unless
+       `verify` exits non-zero), but MUST NEVER be silently dropped—surface all of them in the dedicated
+       `Tooling Warnings (Pre-existing)` block.
 
 ---
 
@@ -52,19 +65,33 @@ Run the project verification suite using **raw commands without `rtk`** before r
 1. **Blast Radius Analysis**:
    - Never review diffs in isolation.
    - Trace callers and callers of callers using `rtk rg` or language symbols.
-   - Inspect callees, imported modules, and adjacent interfaces for contract breaks, type mismatches, or missing edge-case handling.
+   - Inspect callees, imported modules, and adjacent interfaces for contract breaks, type mismatches, or missing
+     edge-case handling.
 2. **Minimalist Quality Standard**:
-   - Evaluate against the 6-step reuse ladder: Can new code be eliminated, composed with standard library features, or replaced with a 1-liner?
-   - Verify safety floor: Ensure trust-boundary validation, error handling, security, and accessibility are not weakened.
-   - Verify test relevance: Ensure non-trivial risky logic (branches, loops, parsers, state machines, transactions) is covered by targeted tests while honoring any `AGENTS.md` testing exemptions.
+   - Evaluate against the 6-step reuse ladder: Can new code be eliminated, composed with standard library features, or
+     replaced with a 1-liner?
+   - Verify safety floor: Ensure trust-boundary validation, error handling, security, and accessibility are not
+     weakened.
+   - Verify test relevance: Ensure non-trivial risky logic (branches, loops, parsers, state machines, transactions) is
+     covered by targeted tests while honoring any `AGENTS.md` testing exemptions.
    - Check `shortcut:` conventions: Verify any deliberate compromises have concrete upgrade triggers.
 3. **Structural Slop Check (`deslop-please`)**:
-   - When the target repository contains supported languages (`rust`, `typescript`/`ts`/`js`, `go`, `python`/`py`), `deslop-please` is installed, and `AGENTS.md` does not exempt architectural layering checks, run `deslop-please` (append `--allow .deslop-please.allow` when `.deslop-please.allow` exists; pass `--lang <lang>` when scoping to one language).
-   - Do NOT fail the Stage 4 gate solely because `deslop-please` exits non-zero on unrelated pre-existing legacy findings.
-   - Cross-reference reported `module-cycle`, `tangle`, `field-leak`, and `shallow-module` findings against the diff: classify structural issues introduced or worsened in touched modules as `[Should fix]` (or `[Must fix]` if they break module boundaries or introduce cycles), proposing first-principles deep-module/narrow-interface fixes rather than mechanical moves.
+   - When the target repository contains supported languages (`rust`, `typescript`/`ts`/`js`, `go`, `python`/`py`),
+     `deslop-please` is installed, and `AGENTS.md` does not exempt architectural layering checks, run `deslop-please`
+     (append `--allow .deslop-please.allow` when `.deslop-please.allow` exists; pass `--lang <lang>` when scoping to one
+     language).
+   - Do NOT fail the Stage 4 gate solely because `deslop-please` exits non-zero on unrelated pre-existing legacy
+     findings.
+   - Cross-reference reported `module-cycle`, `tangle`, `field-leak`, and `shallow-module` findings against the diff:
+     classify structural issues introduced or worsened in touched modules as `[Should fix]` (or `[Must fix]` if they
+     break module boundaries or introduce cycles), proposing first-principles deep-module/narrow-interface fixes rather
+     than mechanical moves.
 4. **Living Documentation Sync (`AGENTS.md` & `README.md`)**:
-   - Check whether the diff alters architecture boundaries, directory layout, `mise` tasks, CLI commands/flags, configuration keys, or public APIs/behavior.
-   - If corresponding updates to root `AGENTS.md`, root `README.md`, or affected module `README.md` files are missing, flag the drift as `[Should fix]` (or `[Must fix]` if `AGENTS.md` defines doc synchronization as a blocking gate). Exempt pure internal bugfixes, private refactors, and test-only changes with unchanged contracts.
+   - Check whether the diff alters architecture boundaries, directory layout, `mise` tasks, CLI commands/flags,
+     configuration keys, or public APIs/behavior.
+   - If corresponding updates to root `AGENTS.md`, root `README.md`, or affected module `README.md` files are missing,
+     flag the drift as `[Should fix]` (or `[Must fix]` if `AGENTS.md` defines doc synchronization as a blocking gate).
+     Exempt pure internal bugfixes, private refactors, and test-only changes with unchanged contracts.
 
 ---
 
@@ -74,15 +101,15 @@ Organize all review findings into three strict tiers:
 
 ### 1. Must Fix (Bugs, security risks, data loss, broken contracts)
 
-*(If none found, explicitly state "None")*
+If none found, explicitly state "None".
 
 ### 2. Should Fix (Caller breakage, performance cliffs, missing risky-path tests, unhandled errors, diff-scoped tool warnings)
 
-*(If none found, explicitly state "None")*
+If none found, explicitly state "None".
 
 ### 3. Nice to Have (Simplification, dead code removal, readability)
 
-*(If none found, explicitly state "None")*
+If none found, explicitly state "None".
 
 ### Finding Structure
 
@@ -100,7 +127,8 @@ Every finding MUST follow this exact schema:
 
 ### Tooling Warnings (Pre-existing)
 
-*(Non-blocking baseline warnings unrelated to the diff. State "None" when zero warnings were emitted; group by tool/category with counts if > 20 items so none are silently dropped.)*
+Non-blocking baseline warnings unrelated to the diff. State "None" when zero warnings were emitted; group by
+tool/category with counts if > 20 items so none are silently dropped.
 
 ### Review Summary
 
@@ -120,19 +148,29 @@ End the review with a concise metrics block:
 ## 5. Decision Gate & Pre-Commit Protocol
 
 1. **Evaluate Verdict**:
-   - If `Must fix` or `Should fix` findings exist, verdict is `Revisions Required` (or `Blocked`). Do NOT propose a commit.
-   - **Bypass Exception**: If the developer explicitly requests a bypass with a stated technical rationale, record it in the summary (`Ready to Ship (Bypassed: <rationale>)`) and proceed.
+   - If `Must fix` or `Should fix` findings exist, verdict is `Revisions Required` (or `Blocked`). Do NOT propose a
+     commit.
+   - **Bypass Exception**: If the developer explicitly requests a bypass with a stated technical rationale, record it in
+     the summary (`Ready to Ship (Bypassed: <rationale>)`) and proceed.
    - If only `Nice to have` findings exist (or clean), verdict is `Ready to Ship`.
 2. **Pre-Commit Gate**:
    - Run `rtk git status` to inspect changed files.
    - If the working tree is clean (ad-hoc review of a commit/ref), conclude here.
    - If uncommitted changes exist and verdict is `Ready to Ship` (or bypassed):
      1. List modified, untracked, and deleted files.
-     2. State the expected semver impact (`none` | `patch` | `minor` | `major`) under `@semantic-release/commit-analyzer` rules (`fix`/`perf` -> `patch`, `feat` -> `minor`, `!` + `BREAKING CHANGE:` -> `major`, other types without breaking changes -> `none`).
-     3. Propose a ready-to-run Conventional Commit command via `git commit -F - <<'EOF'` (without any AI `Co-authored-by` or attribution trailer unless explicitly requested) containing:
-        - **Header**: `<type>(<scope>): <precise summary>` (use `<type>(<scope>)!: <precise summary>` when a major version migration is needed).
-        - **Body**: A blank line followed by a detailed multi-line explanation covering **what changed**, **why**, and **caller/config impact**.
-        - **Breaking Change Footer** (when `major` semver impact applies): Include **both** `!` in the header AND a `BREAKING CHANGE: <migration details>` footer for `@semantic-release/commit-analyzer` compatibility.
+
+     2. State the expected semver impact (`none` | `patch` | `minor` | `major`) under
+        `@semantic-release/commit-analyzer` rules (`fix`/`perf` -> `patch`, `feat` -> `minor`, `!` + `BREAKING CHANGE:`
+        -> `major`, other types without breaking changes -> `none`).
+
+     3. Propose a ready-to-run Conventional Commit command via `git commit -F - <<'EOF'` (without any AI
+        `Co-authored-by` or attribution trailer unless explicitly requested) containing:
+        - **Header**: `<type>(<scope>): <precise summary>` (use `<type>(<scope>)!: <precise summary>` when a major
+          version migration is needed).
+        - **Body**: A blank line followed by a detailed multi-line explanation covering **what changed**, **why**, and
+          **caller/config impact**.
+        - **Breaking Change Footer** (when `major` semver impact applies): Include **both** `!` in the header AND a
+          `BREAKING CHANGE: <migration details>` footer for `@semantic-release/commit-analyzer` compatibility.
 
         ```bash
         git commit -F - <<'EOF'
@@ -149,5 +187,7 @@ End the review with a concise metrics block:
         EOF
         ```
 
-        *(For breaking changes, append `\n\nBREAKING CHANGE: <migration steps and affected contracts>` and append `!` before `:` in the header.)*
+        *(For breaking changes, append `\n\nBREAKING CHANGE: <migration steps and affected contracts>` and append `!`
+        before `:` in the header.)*
+
      4. **STOP AND WAIT** for explicit user approval before running `git commit`.

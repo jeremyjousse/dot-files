@@ -173,7 +173,8 @@ Present each unresolved review thread using the following structured format:
 
 After presenting the triage assessment for all unresolved threads, prompt the user:
 
-> *"Please review the triage assessment above. Confirm if you approve proceeding with these actions (yes/no), or specify any adjustments."*
+> *"Please review the triage assessment above. Confirm if you approve proceeding with these actions (yes/no), or specify
+> any adjustments."*
 
 **STOP AND WAIT**: Do NOT modify code, add reactions, post replies, or resolve threads until the user explicitly
 confirms the assessment.
@@ -202,7 +203,9 @@ rtk mise run verify
 ### 3. Propose Conventional Commit & Await Human Approval (Stage 4 Commit Gate)
 
 - **NEVER commit directly.**
+
 - Run `git status` and present the list of changed files.
+
 - Propose a Conventional Commit message:
 
   ```text
@@ -221,7 +224,8 @@ git push origin HEAD
 
 ### 5. Add Positive Reaction (👍)
 
-Acknowledge valid feedback by adding a `+1` reaction (obtain `{owner}` and `{repo}` via `gh repo view --json owner,name` or use GitHub CLI placeholders):
+Acknowledge valid feedback by adding a `+1` reaction (obtain `{owner}` and `{repo}` via `gh repo view --json owner,name`
+or use GitHub CLI placeholders):
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/comments/<database_id>/reactions -f content='+1'
@@ -303,6 +307,7 @@ mutation($threadId: ID!) {
 
 1. **Verify Thread Resolution**:
    - Re-run the paginated GraphQL query to confirm all review threads have `isResolved: true`.
+
 2. **Verify CI Status**:
 
    ```bash

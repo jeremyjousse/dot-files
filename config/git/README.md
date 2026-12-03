@@ -1,6 +1,7 @@
 # Git Configuration
 
-[Git](https://git-scm.com/) version control configuration, command aliases, and syntax-highlighted diffing via [Delta](https://github.com/dandavison/delta).
+[Git](https://git-scm.com/) version control configuration, command aliases, and syntax-highlighted diffing via
+[Delta](https://github.com/dandavison/delta).
 
 ## Overview
 

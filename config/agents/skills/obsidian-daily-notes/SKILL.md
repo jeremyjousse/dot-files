@@ -13,21 +13,23 @@ in an Obsidian vault.
 ## Context & Format
 
 - **Date Format:** YYYY-MM-DD
+
 - **Frontmatter:** Every note must start with YAML frontmatter containing `date`, `tags: [daily-notes]`, and
   `status: processed`.
+
 - **Structure:**
 
-  1. # Daily Note - [Date]
+  1. ## Daily Note - [Date]
 
-  2. ## Tasks (Checklist format)
+  2. ### Tasks (Checklist format)
 
-  3. ## Log (Bullet points of events/meetings)
+  3. ### Log (Bullet points of events/meetings)
 
-  4. ## Reflections & Ideas
+  4. ### Reflections & Ideas
 
-  5. ## Links (Internal Obsidian links [[Like This]])
+  5. ### Links (Internal Obsidian links [[Like This]])
 
-## Execution Rule
+### Execution Rule
 
 When I provide raw notes or a summary of my day, you must:
 

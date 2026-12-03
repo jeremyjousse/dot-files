@@ -1,13 +1,15 @@
 # Profile: `swift-apple`
 
-Target stack: **Swift 6** (`SWIFT_STRICT_CONCURRENCY: complete`) + **SwiftUI (`@Observable`)** + **Swift Testing** + **XcodeGen** (`project.yml` as source of truth) targeting **iOS / iPadOS / macOS**.
+Target stack: **Swift 6** (`SWIFT_STRICT_CONCURRENCY: complete`) + **SwiftUI (`@Observable`)** + **Swift Testing** +
+**XcodeGen** (`project.yml` as source of truth) targeting **iOS / iPadOS / macOS**.
 
 ---
 
 ## 1. XcodeGen & Project Structure (`project.yml`)
 
 - **`project.yml` is the single source of truth** for targets, build settings, schemes, and SPM dependencies.
-- **`*.xcodeproj` is a generated artifact**: NEVER edit `project.pbxproj` manually. Run `rtk mise run generate` (`xcodegen generate`) whenever files or folders are added, moved, renamed, or deleted.
+- **`*.xcodeproj` is a generated artifact**: NEVER edit `project.pbxproj` manually. Run `rtk mise run generate`
+  (`xcodegen generate`) whenever files or folders are added, moved, renamed, or deleted.
 - Enforce in `project.yml` `settings.base`:
   - `SWIFT_VERSION: "6.2"` (or active Swift 6.x toolchain)
   - `SWIFT_STRICT_CONCURRENCY: complete`
@@ -19,7 +21,8 @@ Target stack: **Swift 6** (`SWIFT_STRICT_CONCURRENCY: complete`) + **SwiftUI (`@
 
 ## 2. Shared Architecture Boundary Script (`scripts/check-architecture.sh`)
 
-Never inline `Sources/**/Domain` globs in POSIX `sh` or negate `grep` exit codes with `! grep` (which treats exit `2` missing paths as `0` success). Use one shared script invoked by both `mise run lint` and CI:
+Never inline `Sources/**/Domain` globs in POSIX `sh` or negate `grep` exit codes with `! grep` (which treats exit `2`
+missing paths as `0` success). Use one shared script invoked by both `mise run lint` and CI:
 
 ```bash
 #!/usr/bin/env bash
@@ -57,15 +60,21 @@ done < <(find Sources -type d -name Presentation -print0 2>/dev/null)
 exit "$failed"
 ```
 
-*(Also include PascalCase filename and no-completion-handler checks in `scripts/check-architecture.sh` when enforced by the project.)*
+*(Also include PascalCase filename and no-completion-handler checks in `scripts/check-architecture.sh` when enforced by
+the project.)*
 
 ---
 
 ## 3. `mise.toml` Template
 
-Derive `<ProjectName>` and scheme names directly from `project.yml`, never hardcoded. Resolve the simulator dynamically via `xcrun simctl` (with `SIMULATOR_NAME` override) and pass `-skipPackagePluginValidation -skipMacroValidation` when SwiftPM macros/plugins are present.
+Derive `<ProjectName>` and scheme names directly from `project.yml`, never hardcoded. Resolve the simulator dynamically
+via `xcrun simctl` (with `SIMULATOR_NAME` override) and pass `-skipPackagePluginValidation -skipMacroValidation` when
+SwiftPM macros/plugins are present.
 
 ```toml
+[tools]
+rumdl = "latest"
+
 [tasks.generate]
 description = "Generate Xcode project from project.yml using XcodeGen"
 run = "xcodegen generate"
@@ -115,17 +124,41 @@ xcodebuild test \
   CODE_SIGN_STYLE=Manual
 """
 
-[tasks.lint]
+[tasks."lint:swift"]
 description = "Verify Swift architecture boundaries"
 run = "bash scripts/check-architecture.sh"
 
-[tasks."format:check"]
+[tasks."lint:md"]
+description = "Lint Markdown files with rumdl"
+run = "rumdl check ."
+
+[tasks.lint]
+description = "Verify Swift architecture boundaries and Markdown files"
+depends = ["lint:swift", "lint:md"]
+
+[tasks."format:swift:check"]
 description = "Check Swift formatting with built-in xcrun swift-format"
 run = "xcrun swift-format lint --recursive Sources Tests"
 
-[tasks.format]
+[tasks."format:md:check"]
+description = "Check Markdown formatting with rumdl"
+run = "rumdl fmt --check ."
+
+[tasks."format:check"]
+description = "Check Swift and Markdown formatting"
+depends = ["format:swift:check", "format:md:check"]
+
+[tasks."format:swift"]
 description = "Format Swift sources with built-in xcrun swift-format"
 run = "xcrun swift-format format --in-place --recursive Sources Tests"
+
+[tasks."format:md"]
+description = "Format Markdown files with rumdl"
+run = "rumdl fmt ."
+
+[tasks.format]
+description = "Format Swift and Markdown sources"
+depends = ["format:swift", "format:md"]
 
 [tasks.check]
 description = "Generate project and verify build"
@@ -137,7 +170,9 @@ description = "Run full verification suite (format:check, lint, build, test:unit
 depends = ["format:check", "lint", "build", "test:unit"]
 ```
 
-*(If `Packages/Domain` exists as a local Swift Package, add `test:domain` running `swift test --package-path Packages/Domain` for ~1s simulator-free TDD; if the project is iOS-only or macOS-only, omit the unused platform task.)*
+If `Packages/Domain` exists as a local Swift Package, add `test:domain` running
+`swift test --package-path Packages/Domain` for fast simulator-free TDD; if the project is iOS-only or macOS-only, omit
+the unused platform task.
 
 ---
 
@@ -249,6 +284,36 @@ input = """
 ** TEST SUCCEEDED **
 """
 expected = "/repo/Tests/AppTests/SampleTests.swift:8:9: warning: variable 'unused' was never used"
+
+[filters.rumdl]
+description = "Compact rumdl check and fmt output while preserving diagnostics"
+match_command = "^rumdl\\s+(check|fmt)\\b"
+strip_ansi = true
+strip_lines_matching = [
+  "^\\s*$",
+  "^Success: No issues found in ",
+]
+on_empty = "rumdl: ok"
+max_lines = 40
+truncate_lines_at = 140
+
+[[tests.rumdl]]
+name = "condenses clean rumdl output"
+input = """
+
+Success: No issues found in 24 files (12ms)
+"""
+expected = "rumdl: ok"
+
+[[tests.rumdl]]
+name = "preserves rumdl violations"
+input = """
+README.md:10:1: [MD022] Expected 1 blank line below heading [*]
+
+Issues: Found 1 issues in 1 file (8ms)
+"""
+expected = """README.md:10:1: [MD022] Expected 1 blank line below heading [*]
+Issues: Found 1 issues in 1 file (8ms)"""
 ```
 
 ---
@@ -257,29 +322,51 @@ expected = "/repo/Tests/AppTests/SampleTests.swift:8:9: warning: variable 'unuse
 
 ### Modular Clean Architecture (Vertical Slices)
 
-- **Compiler-Enforced Domain Purity (Preferred for `bootstrap`)**: Extract pure Domain into a local Swift Package (`Packages/Domain`) with zero UI/SwiftData dependencies so the compiler guarantees purity and unit tests run via `swift test` without booting an iOS Simulator. For single-target/upgrade repos, enforce vertical slice directories (`Sources/Features/<Feature>/{Domain,Data,Presentation}/`) via `scripts/check-architecture.sh`.
+- **Compiler-Enforced Domain Purity (Preferred for `bootstrap`)**: Extract pure Domain into a local Swift Package
+  (`Packages/Domain`) with zero UI/SwiftData dependencies so the compiler guarantees purity and unit tests run via
+  `swift test` without booting an iOS Simulator. For single-target/upgrade repos, enforce vertical slice directories
+  (`Sources/Features/<Feature>/{Domain,Data,Presentation}/`) via `scripts/check-architecture.sh`.
 - **Layer Rules**:
-  - **Domain (`Domain/`)**: Pure Swift (`Foundation` only). **FORBIDDEN**: `SwiftUI`, `SwiftData`, `Combine`, `UIKit`, `AppKit`, `@Model`, `@Attribute`, `@Relationship`, `@Observable`, `@State`. Typed `Swift.Error` errors; never mask errors with `nil`. Use Cases are for multi-step orchestration/invariants—avoid pass-through CRUD wrapper boilerplate.
-  - **Data (`Data/`)**: `SwiftData` `@Model` classes, mappers (`*Mapper.swift`), adapters, repository implementations. **FORBIDDEN**: `SwiftUI`, `Combine`.
-  - **Presentation (`Presentation/`)**: SwiftUI views + `@Observable` ViewModels (never `ObservableObject`/`@Published`). **FORBIDDEN**: direct `SwiftData` (`@Query`, `@ModelContext`); inject dependencies via Initializer Injection (`Sources/App/` only—no `static let shared` singletons outside `App/`).
+  - **Domain (`Domain/`)**: Pure Swift (`Foundation` only). **FORBIDDEN**: `SwiftUI`, `SwiftData`, `Combine`, `UIKit`,
+    `AppKit`, `@Model`, `@Attribute`, `@Relationship`, `@Observable`, `@State`. Typed `Swift.Error` errors; never mask
+    errors with `nil`. Use Cases are for multi-step orchestration/invariants—avoid pass-through CRUD wrapper
+    boilerplate.
+  - **Data (`Data/`)**: `SwiftData` `@Model` classes, mappers (`*Mapper.swift`), adapters, repository implementations.
+    **FORBIDDEN**: `SwiftUI`, `Combine`.
+  - **Presentation (`Presentation/`)**: SwiftUI views + `@Observable` ViewModels (never
+    `ObservableObject`/`@Published`). **FORBIDDEN**: direct `SwiftData` (`@Query`, `@ModelContext`); inject dependencies
+    via Initializer Injection (`Sources/App/` only—no `static let shared` singletons outside `App/`).
 
 ### Swift 6 Concurrency, SwiftData Efficiency & Accessibility
 
-- **Actor Isolation & Lifecycle**: Keep ViewModels `@MainActor` and offload heavy SwiftData persistence, imports, or parsing to `@ModelActor` / background actors. Bind view async work to `.task(id:)` (automatic cancellation on view disappearance) rather than uncancelled `Task {}` inside `onAppear`.
-- **Bounded Queries & Deterministic Tests**: Always push filtering/limits into `FetchDescriptor` (`predicate`, `sortBy`, `fetchLimit`) instead of loading whole tables into memory. Inject `Clock` / `DateProvider` for time-dependent logic.
-- **Accessibility & Localization**: Use String Catalogs (`.xcstrings`) for user-facing strings, respect Dynamic Type, and provide VoiceOver labels/hints on icon-only controls.
+- **Actor Isolation & Lifecycle**: Keep ViewModels `@MainActor` and offload heavy SwiftData persistence, imports, or
+  parsing to `@ModelActor` / background actors. Bind view async work to `.task(id:)` (automatic cancellation on view
+  disappearance) rather than uncancelled `Task {}` inside `onAppear`.
+- **Bounded Queries & Deterministic Tests**: Always push filtering/limits into `FetchDescriptor` (`predicate`, `sortBy`,
+  `fetchLimit`) instead of loading whole tables into memory. Inject `Clock` / `DateProvider` for time-dependent logic.
+- **Accessibility & Localization**: Use String Catalogs (`.xcstrings`) for user-facing strings, respect Dynamic Type,
+  and provide VoiceOver labels/hints on icon-only controls.
 
 ### Apple Multi-Platform HIG Rules
 
-- **macOS CRUD Forms**: Navigate via `navigationDestination` inside `NavigationSplitView` — **NEVER** use `.sheet` or `.popover` for create/edit CRUD forms on macOS. Use `@Environment(\.dismiss)` (never `onDismiss` callbacks).
+- **macOS CRUD Forms**: Navigate via `navigationDestination` inside `NavigationSplitView` — **NEVER** use `.sheet` or
+  `.popover` for create/edit CRUD forms on macOS. Use `@Environment(\.dismiss)` (never `onDismiss` callbacks).
 - **iOS CRUD Forms**: Present modal Add/Edit flows with `.sheet` on compact screens; minimum 44x44pt touch targets.
-- **Platform Splitting**: Split diverging views into `<Entity>DetailView.swift`, `<Entity>DetailMacView.swift` (`#if os(macOS)`), and `<Entity>DetailIOSView.swift` (`#if os(iOS)`). Guard platform-only modifiers (`.navigationBarTitleDisplayMode` -> `#if os(iOS)`, `.windowStyle` -> `#if os(macOS)`) and wrap UIKit/AppKit color & pasteboard APIs in shared helpers.
+- **Platform Splitting**: Split diverging views into `<Entity>DetailView.swift`, `<Entity>DetailMacView.swift`
+  (`#if os(macOS)`), and `<Entity>DetailIOSView.swift` (`#if os(iOS)`). Guard platform-only modifiers
+  (`.navigationBarTitleDisplayMode` -> `#if os(iOS)`, `.windowStyle` -> `#if os(macOS)`) and wrap UIKit/AppKit color &
+  pasteboard APIs in shared helpers.
 
 ---
 
 ## 6. GitHub CI (`.github/`)
 
 - **`workflows/pr-review.yml`**:
-  - Top-level `permissions: contents: read`, `concurrency: { group: pr-${{ github.head_ref }}, cancel-in-progress: true }`.
-  - **Job 1 — `architecture-conformance` (`runs-on: ubuntu-latest`, `timeout-minutes: 10`)**: runs `bash scripts/check-architecture.sh` (fast & free).
-  - **Job 2 — `build-and-test` (`runs-on: macos-latest`, `timeout-minutes: 30`)**: add `paths-ignore: ['**/*.md', 'docs/**']` on workflow triggers/job filters to avoid macOS runner spend on docs-only PRs; setup via `jdx/mise-action` + cache `.build/SourcePackages` -> pass `-clonedSourcePackagesDirPath .build/SourcePackages` -> `mise run build` -> `mise run test:unit`.
+  - Top-level `permissions: contents: read`,
+    `concurrency: { group: pr-${{ github.head_ref }}, cancel-in-progress: true }`.
+  - **Job 1 — `architecture-conformance` (`runs-on: ubuntu-latest`, `timeout-minutes: 10`)**: runs
+    `bash scripts/check-architecture.sh` (fast & free).
+  - **Job 2 — `build-and-test` (`runs-on: macos-latest`, `timeout-minutes: 30`)**: add
+    `paths-ignore: ['**/*.md', 'docs/**']` on workflow triggers/job filters to avoid macOS runner spend on docs-only
+    PRs; setup via `jdx/mise-action` + cache `.build/SourcePackages` -> pass
+    `-clonedSourcePackagesDirPath .build/SourcePackages` -> `mise run build` -> `mise run test:unit`.

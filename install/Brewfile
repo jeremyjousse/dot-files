@@ -165,8 +165,8 @@ brew "gh"
 # Code Quality & Linters
 ###
 
-# markdownlint-cli2 (https://github.com/DavidAnson/markdownlint-cli2) fast, flexible command-line interface for linting Markdown files
-brew "markdownlint-cli2"
+# rumdl (https://github.com/rvben/rumdl) fast Markdown linter and formatter written in Rust
+brew "rumdl"
 
 # ShellCheck (https://www.shellcheck.net/) static analysis tool for shell scripts
 brew "shellcheck"

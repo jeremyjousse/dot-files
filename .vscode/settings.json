@@ -23,11 +23,12 @@
 	"editor.formatOnSave": true,
 	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"[markdown]": {
+		"editor.defaultFormatter": "rvben.rumdl",
 		"editor.formatOnSave": true,
 		"editor.formatOnPaste": true
 	},
 	"editor.codeActionsOnSave": {
-		"source.fixAll.markdownlint": "explicit"
+		"source.fixAll.rumdl": "explicit"
 	},
 	"workbench.colorCustomizations": {
 		"titleBar.activeBackground": "#745492"

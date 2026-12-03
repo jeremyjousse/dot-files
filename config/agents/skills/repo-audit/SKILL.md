@@ -12,7 +12,8 @@ This skill performs a systematic architectural audit and risk assessment across 
 ## Audit Methodology
 
 1. **Architecture & Topology Mapping**:
-   - Identify system entry points: CLI commands, HTTP handlers, background workers, IPC boundaries, or configuration hooks.
+   - Identify system entry points: CLI commands, HTTP handlers, background workers, IPC boundaries, or configuration
+     hooks.
    - Trace core data flows from ingest to persistence or external consumption.
    - Identify expected operational load and concurrency characteristics.
 
@@ -27,12 +28,21 @@ This skill performs a systematic architectural audit and risk assessment across 
 
 3. **Dead Code & Duplication Detection**:
    - Locate unused exports, orphaned files, duplicate utility helpers, or obsolete adapters.
-   - Identify over-engineered layers or premature abstractions that can be collapsed into standard library calls or readable 1-liners.
+   - Identify over-engineered layers or premature abstractions that can be collapsed into standard library calls or
+     readable 1-liners.
 
 4. **Tooling & Latent Warning Hygiene**:
-   - Run raw `lint` / `check` commands (`mise run lint`, `mise run check`, or language-native linters/compilers without `rtk`) when available, inspecting full stdout and stderr even when exit code is `0`.
-   - Audit `mise.toml`, manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `project.yml`), `.rtk/filters.toml`, and CI workflows for silent exit-0 warning configurations (e.g., `oxlint` without `--deny-warnings`, `svelte-check` without `--fail-on-warnings`, `cargo clippy` without `-D warnings` / `--all-features`, Cargo builds/lints missing `CARGO_BUILD_WARNINGS=deny` or `[lints.cargo]` / `[workspace.lints.cargo]` strictness, Swift targets without `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES`, or `rtk` `match_output` rules masking `warning:` lines).
-   - Surface pre-existing compiler, manifest (`cargo::*`), type-check, and deprecation warnings alongside unused dependencies (e.g., native `cargo::unused_dependencies` / `cargo::unused_workspace_dependencies` paired with `cargo-shear` for `[dev-dependencies]`, cross-`cfg` branches, and unlinked files, or JS/Python dependency analyzers) with dead code findings.
+   - Run raw `lint` / `check` commands (`mise run lint`, `mise run check`, or language-native linters/compilers without
+     `rtk`) when available, inspecting full stdout and stderr even when exit code is `0`.
+   - Audit `mise.toml`, manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `project.yml`), `.rtk/filters.toml`,
+     and CI workflows for silent exit-0 warning configurations (e.g., `oxlint` without `--deny-warnings`, `svelte-check`
+     without `--fail-on-warnings`, `cargo clippy` without `-D warnings` / `--all-features`, Cargo builds/lints missing
+     `CARGO_BUILD_WARNINGS=deny` or `[lints.cargo]` / `[workspace.lints.cargo]` strictness, Swift targets without
+     `SWIFT_TREAT_WARNINGS_AS_ERRORS: YES`, or `rtk` `match_output` rules masking `warning:` lines).
+   - Surface pre-existing compiler, manifest (`cargo::*`), type-check, and deprecation warnings alongside unused
+     dependencies (e.g., native `cargo::unused_dependencies` / `cargo::unused_workspace_dependencies` paired with
+     `cargo-shear` for `[dev-dependencies]`, cross-`cfg` branches, and unlinked files, or JS/Python dependency
+     analyzers) with dead code findings.
 
 ---
 
@@ -50,7 +60,8 @@ The audit report MUST include the following sections:
 
 #### Tier 1: Critical Bugs & Latent Risks
 
-- Real or potential runtime crashes, data corruption, uncaught exceptions, security vulnerabilities, or suppressed critical warnings.
+- Real or potential runtime crashes, data corruption, uncaught exceptions, security vulnerabilities, or suppressed
+  critical warnings.
 
 #### Tier 2: Untested Risky Execution Paths
 
@@ -58,11 +69,13 @@ The audit report MUST include the following sections:
 
 #### Tier 3: Dead, Duplicate & Latent Hygiene Findings
 
-- Unused code, unused dependencies, duplicate helpers, single-use abstractions, silent exit-0 warning configs, and pre-existing compiler/manifest warnings. Include estimated line reductions (`-N lines`) where applicable.
+- Unused code, unused dependencies, duplicate helpers, single-use abstractions, silent exit-0 warning configs, and
+  pre-existing compiler/manifest warnings. Include estimated line reductions (`-N lines`) where applicable.
 
 #### Tier 4: Lean / Minimalism Opportunities
 
-- Over-engineered abstractions that can be replaced with standard library features, existing dependencies, or direct compositions.
+- Over-engineered abstractions that can be replaced with standard library features, existing dependencies, or direct
+  compositions.
 
 ---
 
@@ -83,6 +96,6 @@ Each finding in Tiers 1-4 should follow this schema:
 
 Conclude with a prioritized checklist of immediate actions:
 
-- [ ] 1. <Highest-priority remediation>
-- [ ] 2. <Next remediation>
-- [ ] 3. <Cleanup / deletion>
+- [ ] 1. `<Highest-priority remediation>`
+- [ ] 2. `<Next remediation>`
+- [ ] 3. `<Cleanup / deletion>`
