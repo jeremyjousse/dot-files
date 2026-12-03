@@ -14,7 +14,7 @@ Align coding conventions with `rust-best-practices`, `svelte-best-practices`, an
 - **Rust Quality & Cargo Profiles**:
   - Enforce workspace-wide compiler/Clippy lints in root `Cargo.toml` (`[workspace.lints]` or `[lints]`):
     - `clippy.unwrap_used = "deny"`, `clippy.expect_used = "deny"`, `clippy.panic = "deny"` (allow in `#[cfg(test)]`).
-    - Enforce unused-dependency and manifest hygiene: set `rust.unused_crate_dependencies = "warn"` (or `"deny"` when single-target/clean) where applicable and run `cargo-shear --deny-warnings` (or `cargo-machete`) alongside `cargo clippy` in `lint:rust` / CI when installed; resolve all `cargo::*` manifest lints (`unused_workspace_dependencies`, deprecated keys).
+    - Enforce unused-dependency and manifest hygiene: configure `[workspace.lints.cargo]` / `[lints.cargo]` (`unused_dependencies`, `unused_workspace_dependencies`) alongside `CARGO_BUILD_WARNINGS=deny` in `lint:rust` / CI so `cargo::*` manifest lints fail non-zero, and run `cargo-shear --deny-warnings` alongside `cargo clippy` when installed to cover `[dev-dependencies]`, cross-`cfg` branches, and unlinked files; resolve all `cargo::*` manifest lints (including deprecated keys).
   - Centralize shared crate versions in `[workspace.dependencies]` for multi-crate repos.
   - Configure resource-efficient profiles:
     - `[profile.release]`: `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`.
@@ -55,7 +55,8 @@ alias = "check"
 depends = ["check:rust", "check:web"]
 
 [tasks."lint:rust"]
-description = "Lint Rust workspace with clippy"
+description = "Lint Rust workspace with clippy and deny Cargo manifest warnings"
+env = { CARGO_BUILD_WARNINGS = "deny" }
 run = "cargo clippy --workspace --all-targets --all-features -- -D warnings"
 
 [tasks."lint:web"]
