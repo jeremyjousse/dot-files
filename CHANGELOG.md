@@ -1,3 +1,10 @@
+# [0.48.0](https://github.com/jeremyjousse/dot-files/compare/v0.47.0...v0.48.0) (2026-12-04)
+
+
+### Features
+
+* **mise:** :sparkles: install vite plus ([693eca2](https://github.com/jeremyjousse/dot-files/commit/693eca26ba47f179f30a2055ab980c1a35d24323))
+
 # [0.47.0](https://github.com/jeremyjousse/dot-files/compare/v0.46.1...v0.47.0) (2026-12-03)
 
 
