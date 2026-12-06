@@ -1,92 +1,4 @@
 {
-	"github.copilot.nextEditSuggestions.enabled": true,
-	"[jsonc]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"git.autofetch": true,
-	"git.enableSmartCommit": true,
-	"git.confirmSync": false,
-	"security.workspace.trust.untrustedFiles": "open",
-	"git.replaceTagsWhenPull": true,
-	"editor.fontFamily": "\"MesloLGM Nerd Font\", Menlo, Monaco, 'Courier New', monospace",
-	"typescript.updateImportsOnFileMove.enabled": "always",
-	"[svelte]": {
-		"editor.defaultFormatter": "svelte.svelte-vscode"
-	},
-	"editor.formatOnPaste": true,
-	"editor.formatOnSave": true,
-	"editor.defaultFormatter": "prettier.prettier-vscode",
-	"editor.codeActionsOnSave": {
-		"source.fixAll.eslint": "always"
-	},
-	"svelte.enable-ts-plugin": true,
-	"chat.tools.terminal.autoApprove": {
-		"git fetch": true,
-		"git ls-remote": true,
-		"pnpm": true,
-		"npx": true,
-		"cargo check": true
-	},
-	"[rust]": {
-		"editor.defaultFormatter": "rust-lang.rust-analyzer"
-	},
-	"githubPullRequests.notifications": "pullRequests",
-	"python.analysis.typeCheckingMode": "standard",
-	"[python]": {
-		"editor.defaultFormatter": "charliermarsh.ruff"
-	},
-	"chat.useAgentSkills": true,
-	"liveshare.connectionMode": "relay",
-	"workbench.settings.applyToAllProfiles": ["liveshare.connectionMode"],
-	"shfmt.executablePath": "/opt/homebrew/bin/shfmt",
-	"[AMPscript]": {},
-	"[markdown]": {
-		"editor.defaultFormatter": "rvben.rumdl"
-	},
-	"[html]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[javascript]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"[shellscript]": {
-		"editor.defaultFormatter": "mkhl.shfmt"
-	},
-	"typescript.preferences.organizeImports": {},
-	"maven.executable.path": "~/.local/share/mise/shims/mvn",
-	"java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx1G -Xms100m -javaagent:\"~/.vscode/extensions/gabrielbb.vscode-lombok-1.0.1/server/lombok.jar\"",
-	"[json]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"diffEditor.ignoreTrimWhitespace": false,
-	"python.languageServer": "Default",
-	"chat.viewSessions.orientation": "stacked",
-	"workbench.iconTheme": "vscode-icons",
-	"docker.extension.enableComposeLanguageServer": false,
-	"github.copilot.enable": {
-		"*": true,
-		"plaintext": false,
-		"markdown": false,
-		"scminput": false,
-		"json": true
-	},
-	"[typescript]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	},
-	"workbench.startupEditor": "none",
-	"chat.tools.urls.autoApprove": {
-		"https://code.visualstudio.com": true,
-		"https://github.com/microsoft/vscode/wiki/*": true,
-		"https://opencode.ai/docs/config": {
-			"approveRequest": true,
-			"approveResponse": false
-		},
-		"https://opencode.ai": {
-			"approveRequest": false,
-			"approveResponse": true
-		}
-	},
-	"git.path": "/usr/git/bin",
 	"cSpell.userWords": [
 		"chrono",
 		"Clippy",
@@ -99,5 +11,103 @@
 		"serde",
 		"tauri",
 		"Typechecks"
-	]
+	],
+
+	"chat.tools.terminal.autoApprove": {
+		"git fetch": true,
+		"git ls-remote": true,
+		"pnpm": true,
+		"npx": true,
+		"cargo check": true
+	},
+	"chat.tools.urls.autoApprove": {
+		"https://code.visualstudio.com": true,
+		"https://github.com/microsoft/vscode/wiki/*": true,
+		"https://opencode.ai/docs/config": {
+			"approveRequest": true,
+			"approveResponse": false
+		},
+		"https://opencode.ai": {
+			"approveRequest": false,
+			"approveResponse": true
+		}
+	},
+	"chat.useAgentSkills": true,
+	"chat.viewSessions.orientation": "stacked",
+
+	"diffEditor.ignoreTrimWhitespace": false,
+
+	"docker.extension.enableComposeLanguageServer": false,
+
+	"editor.codeActionsOnSave": {
+		"source.fixAll.eslint": "always"
+	},
+	"editor.defaultFormatter": "oxc.oxc-vscode",
+	"editor.fontFamily": "\"MesloLGM Nerd Font\", Menlo, Monaco, 'Courier New', monospace",
+	"editor.formatOnPaste": true,
+	"editor.formatOnSave": true,
+	"oxc.path.node": "${userHome}/.local/share/mise/installs/node/lts/bin/node",
+	"oxc.path.oxfmt": "${userHome}/Library/pnpm/bin/oxfmt",
+
+	"git.autofetch": true,
+	"git.confirmSync": false,
+	"git.enableSmartCommit": true,
+	"git.path": "/usr/git/bin",
+	"git.replaceTagsWhenPull": true,
+
+	"github.copilot.enable": {
+		"*": true,
+		"plaintext": false,
+		"markdown": false,
+		"scminput": false,
+		"json": true
+	},
+	"github.copilot.nextEditSuggestions.enabled": true,
+	"githubPullRequests.notifications": "pullRequests",
+
+	"java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx1G -Xms100m -javaagent:\"~/.vscode/extensions/gabrielbb.vscode-lombok-1.0.1/server/lombok.jar\"",
+	"maven.executable.path": "~/.local/share/mise/shims/mvn",
+
+	"liveshare.connectionMode": "relay",
+	"workbench.settings.applyToAllProfiles": ["liveshare.connectionMode"],
+
+	"python.analysis.typeCheckingMode": "standard",
+	"python.languageServer": "Default",
+
+	"security.workspace.trust.untrustedFiles": "open",
+	"shfmt.executablePath": "/opt/homebrew/bin/shfmt",
+
+	"svelte.enable-ts-plugin": true,
+	"typescript.updateImportsOnFileMove.enabled": "always",
+
+	"workbench.iconTheme": "vscode-icons",
+	"workbench.startupEditor": "none",
+
+	"[json]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
+	"[jsonc]": {
+		"editor.defaultFormatter": "oxc.oxc-vscode"
+	},
+	"[markdown]": {
+		"editor.defaultFormatter": "rvben.rumdl"
+	},
+	"[python]": {
+		"editor.defaultFormatter": "charliermarsh.ruff"
+	},
+	"[rust]": {
+		"editor.defaultFormatter": "rust-lang.rust-analyzer"
+	},
+	"[shellscript]": {
+		"editor.defaultFormatter": "mkhl.shfmt"
+	},
+	"[skill]": {
+		"editor.defaultFormatter": "rvben.rumdl"
+	},
+	"[svelte]": {
+		"editor.defaultFormatter": "svelte.svelte-vscode"
+	},
+	"[typescript]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
+	}
 }
