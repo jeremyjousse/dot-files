@@ -18,8 +18,8 @@ cask "ghostty"
 # Development & IDEs
 ###
 
-# JetBrains Toolbox (https://www.jetbrains.com/toolbox-app/) manage your JetBrains tools easily
-# cask "jetbrains-toolbox"
+### DBDelve (<https://github.com/ShayanAbbas1/dbdelve>) fast and lightweight DB Client made in Rust and GPUI
+cask "ShayanAbbas1/dbdelve/dbdelve"
 
 # Visual Studio Code (https://code.visualstudio.com/) a great Integrated Development Environment
 cask "visual-studio-code"
