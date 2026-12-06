@@ -1,3 +1,10 @@
+# [0.51.0](https://github.com/jeremyjousse/dot-files/compare/v0.50.0...v0.51.0) (2026-12-06)
+
+
+### Features
+
+* **agents:** add obsidian-project-management skill ([b63e0a8](https://github.com/jeremyjousse/dot-files/commit/b63e0a87ee4f40c56d50152ead018c67250face0)), closes [#90](https://github.com/jeremyjousse/dot-files/issues/90)
+
 # [0.50.0](https://github.com/jeremyjousse/dot-files/compare/v0.49.0...v0.50.0) (2026-12-06)
 
 
