@@ -1,3 +1,10 @@
+# [0.50.0](https://github.com/jeremyjousse/dot-files/compare/v0.49.0...v0.50.0) (2026-12-06)
+
+
+### Features
+
+* **git:** :sparkles: add mpcb alias ([22df764](https://github.com/jeremyjousse/dot-files/commit/22df76412f3697c305c8e2605607160a6606561a))
+
 # [0.49.0](https://github.com/jeremyjousse/dot-files/compare/v0.48.0...v0.49.0) (2026-12-06)
 
 
