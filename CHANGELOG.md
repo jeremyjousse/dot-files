@@ -1,3 +1,10 @@
+# [0.49.0](https://github.com/jeremyjousse/dot-files/compare/v0.48.0...v0.49.0) (2026-12-06)
+
+
+### Features
+
+* **install:** :sparkles: add delve brew cask ([3bf2a83](https://github.com/jeremyjousse/dot-files/commit/3bf2a83a7576a4f4c799ec44f5dc873063dd7f13))
+
 # [0.48.0](https://github.com/jeremyjousse/dot-files/compare/v0.47.0...v0.48.0) (2026-12-06)
 
 
