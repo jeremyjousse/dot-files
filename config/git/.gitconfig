@@ -12,7 +12,8 @@
         pf = push --force-with-lease
         pr = pull --rebase
         cl-pr=push origin -d
-        cb="!git fetch --prune && git branch -vv|grep ': gone]'|awk '{ print $1; }'|xargs git branch -D"
+        cb="!git fetch --prune && git branch -vv|grep ': gone]'|awk '{ print $1; }'|xargs git branch -d"
+        mpcb = "!git mp && git cb"
         purge = "!git branch --merged | egrep -v '(^\\*|main|develop)' | xargs git branch -d"
         undo = reset --soft HEAD^
 
