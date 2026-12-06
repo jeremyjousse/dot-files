@@ -1,3 +1,10 @@
+# [0.52.0](https://github.com/jeremyjousse/dot-files/compare/v0.51.0...v0.52.0) (2026-12-06)
+
+
+### Features
+
+* **agents:** add obsidian-llm-wiki skill and OBSIDIAN_VAULT_PATH config ([09249f0](https://github.com/jeremyjousse/dot-files/commit/09249f0190a8fdb1a44a201e3e5adf75e46046b8)), closes [#91](https://github.com/jeremyjousse/dot-files/issues/91)
+
 # [0.51.0](https://github.com/jeremyjousse/dot-files/compare/v0.50.0...v0.51.0) (2026-12-06)
 
 
