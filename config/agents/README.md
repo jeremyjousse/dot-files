@@ -15,7 +15,7 @@ Single source of truth for shared AI coding assistant skills and universal opera
   - **SDLC & Review**: `issue-discovery/`, `review-user-story/`, `sdlc-develop/`, `code-review/`, `sdlc-pr/`,
     `review-pr/`, `analyze-pr/`.
   - **Audit & Maintenance**: `repo-audit/`, `repo-bootstrap/`, `tech-debt/`, `update-dependencies/`.
-  - **Language & Craft**: `documentation-best-practices/`, `github/`, `obsidian-daily-notes/`,
+  - **Language & Craft**: `documentation-best-practices/`, `github/`, `obsidian-daily-notes/`, `obsidian-llm-wiki/`,
     `obsidian-project-management/`, `python-best-practices/`, `rust-best-practices/`, `rust-senior-review/`,
     `svelte-best-practices/`, `tailwind-best-practices/`, `typescript-best-practices/`, `code-quality-analyzer/`.
 
