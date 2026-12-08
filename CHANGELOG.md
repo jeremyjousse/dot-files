@@ -1,3 +1,10 @@
+# [0.53.0](https://github.com/jeremyjousse/dot-files/compare/v0.52.1...v0.53.0) (2026-12-08)
+
+
+### Features
+
+* **agents:** enforce Obsidian vault rules and language resolution ([aed6f41](https://github.com/jeremyjousse/dot-files/commit/aed6f41f05f7dc58ae4ea2dc1deefb430aecaadd)), closes [#95](https://github.com/jeremyjousse/dot-files/issues/95)
+
 ## [0.52.1](https://github.com/jeremyjousse/dot-files/compare/v0.52.0...v0.52.1) (2026-12-07)
 
 
