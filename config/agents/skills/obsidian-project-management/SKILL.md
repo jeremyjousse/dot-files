@@ -15,16 +15,22 @@ filename hygiene checks. Works both standalone and when delegated by a vault or 
 
 - **Public, Company-Agnostic Methodology**: Keep all methodology, templates, and generated content strictly
   company-agnostic. Never include company-specific names, internal acronyms, or proprietary tool references.
-- **Vault Language & Rules Resolution**: Before creating, updating, or auditing any project note or filename, check the
-  vault's rules file (`rules/README.md` at the vault root, or an explicitly provided rules path) for language, naming,
-  and folder conventions. Resolve the target output language in strict priority order:
-  1. **Vault rules file** (`rules/README.md` — authoritative source of truth for vault language and conventions).
-  2. **Explicit user or caller instruction** (language requested in the prompt or delegation payload).
-  3. **Default fallback**: **English** (when neither a vault rules file nor the caller specifies a language).
+- **Vault Language & Rules Resolution**: Before creating, updating, or auditing any project note or filename, read
+  `<vault-root>/rules/README.md` and any complementary rule files under `<vault-root>/rules/` (or an explicitly
+  provided rules path) for language, naming, and folder conventions. Resolve the target output language in strict
+  priority order:
+  1. **Vault rules files** (`<vault-root>/rules/README.md` and complementary files under `<vault-root>/rules/` —
+     authoritative source of truth for vault language and conventions).
+  2. **Explicit user or caller instruction** (language explicitly requested in the prompt or delegation payload).
+  3. **Fail-Safe Confirmation Gate (No Silent Fallback)**: If `<vault-root>/rules/` is missing or unreadable, or if
+     neither vault rules nor an explicit user/caller instruction specifies the language, **do NOT silently fall back to
+     English**. Emit an explicit warning explaining what is missing or inaccessible and ask the user to confirm the
+     target language (and whether to continue) before creating, updating, or auditing notes.
   Localize all generated note prose, headings, table labels, and Title Case deliverable filenames into the resolved
-  vault language. Keep YAML frontmatter keys and canonical enum values (`type`, `status`, `stage`, `profile`,
-  `substage`, `health`, `planning_mode`, `priority_triangle`) in English for cross-vault queryability unless
-  `rules/README.md` explicitly defines custom frontmatter keys.
+  vault language without translating existing source terms away from that language. Keep YAML frontmatter keys and
+  canonical enum values (`type`, `status`, `stage`, `profile`, `substage`, `health`, `planning_mode`,
+  `priority_triangle`) in English for cross-vault queryability unless `<vault-root>/rules/` explicitly defines custom
+  frontmatter keys.
 - **Sequential Non-Overlapping Stages**: Progress chronologically through Stages `1` to `5`. Never start the next stage
   without confirming the current stage's exit gate (**Go / No-Go**).
 - **Obsidian-Native Structure**: Use YAML frontmatter, `[[wikilinks]]`, concise Markdown tables, callouts, and optional
@@ -80,25 +86,26 @@ on-demand deliverables via `[[wikilinks]]`.
 
 ### Folder Routing (Standard vs. Professional Projects)
 
-Resolve `<Projects Root>` and category subfolder names from `<vault-root>/rules/README.md` and existing vault
-directories (preserving any vault-specific prefix such as numbered/emoji PARA roots, or defaulting to `Projects/`):
+Resolve `<Projects Root>` and category subfolder names from `<vault-root>/rules/README.md`, complementary rule files
+under `<vault-root>/rules/`, and existing vault directories (preserving any vault-specific prefix such as
+numbered/emoji PARA roots, or defaulting to `Projects/`):
 
 - **Standard / Personal Project**: `<Projects Root>/<Project Name>/`
-  *(or `<Projects Root>/<Personal Folder>/<Project Name>/` when defined in `rules/README.md`)*.
+  *(or `<Projects Root>/<Personal Folder>/<Project Name>/` when defined in `<vault-root>/rules/`)*.
 - **Professional / Company Project**: When the user requests a professional/work project scoped to an organization
   (e.g., *"create a pro project `<Company Name>` `<Project Name>`"*), create it under:
   `<Projects Root>/<Professional Folder>/<Company Name>/<Project Name>/`
-  - Resolve `<Professional Folder>` from `rules/README.md`, existing vault folders, or the resolved vault language
+  - Resolve `<Professional Folder>` from `<vault-root>/rules/`, existing vault folders, or the resolved vault language
     (`Professional` in English, `Professionnel` in French).
   - Keep both `<Company Name>` and `<Project Name>` in standard Title Case with spaces.
-  - If the user asks for a professional project without specifying `<Company Name>`, check `rules/README.md` for a
+  - If the user asks for a professional project without specifying `<Company Name>`, check `<vault-root>/rules/` for a
     default organization or ask one focused question before creating the folder.
 
 Templates under `templates/` are written in generic English as canonical skeletons. When generating vault files,
 localize headings, prose, table labels, and deliverable filenames into the vault's resolved language from
-`rules/README.md` (see `references/filename-hygiene.md` for canonical localized filenames).
+`<vault-root>/rules/` (see `references/filename-hygiene.md` for canonical localized filenames).
 
-| Deliverable | Template Path | Default Vault Filename *(English default)* | When to Create |
+| Deliverable | Template Path | Vault Filename *(English example)* | When to Create |
 | --- | --- | --- | --- |
 | Project Pivot Note | `templates/project-pivot.md` | `README.md` or `<Project Name>.md` | Project creation (Stage 1) — kept current across Stages 1–5 |
 | Project Brief | `templates/project-brief.md` | `Project Brief.md` | Stage 1 (Study) — finalized at Stage 2 Kick-Off |
@@ -119,8 +126,10 @@ and next actions.
 
 ### 1. Initialize a Project (Stage 1: Study)
 
-1. Read `<vault-root>/rules/README.md` (if present) and inspect existing vault roots to resolve the target language,
-   naming rules, `<Projects Root>`, and target path (routing professional projects to
+1. Read `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/` (if `rules/` is
+   inaccessible or neither `rules/` nor the caller specifies a language, emit a warning and ask the user to confirm
+   before continuing), then inspect existing vault roots to resolve the target language, naming rules,
+   `<Projects Root>`, and target path (routing professional projects to
    `<Projects Root>/<Professional Folder>/<Company Name>/<Project Name>/`); run the **Filename Hygiene Check** if
    attaching to an existing vault folder.
 2. Gather or confirm core intake fields (ask focused questions only for missing essentials):
@@ -178,8 +187,9 @@ and next actions.
 ## Filename Hygiene Check (Language & Style Consistency)
 
 Before creating, updating, or auditing project files in an Obsidian vault, resolve the target language and naming
-conventions from `<vault-root>/rules/README.md` (default: English, Title Case with spaces), then scan the target
-project folder (and parent project directory when inspecting a portfolio).
+conventions from `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/` (or an explicit
+user/caller language instruction; warn and ask user confirmation if `rules/` is inaccessible or language is
+unspecified), then scan the target project folder (and parent project directory when inspecting a portfolio).
 
 1. **Detect**: Flag any project folder or `.md` filename that violates the vault's resolved conventions (read
    `references/filename-hygiene.md` for detection patterns and canonical mappings):
@@ -204,8 +214,8 @@ When invoked by another skill or vault orchestrator (e.g., a knowledge-base or w
 
 - **Inputs Expected**: Target project folder path (or vault root + `category` / `organization` / `project_name`),
   requested operation (`init`, `advance-stage`, `plan`, `prepare-minutes`, `close`, or `audit-hygiene`), optional
-  `rules_path` (default `<vault-root>/rules/README.md`) or `language` override, and any source context (notes, meeting
-  transcripts, goals).
+  `rules_path` (default `<vault-root>/rules/README.md` plus complementary files under `<vault-root>/rules/`) or
+  `language` override, and any source context (notes, meeting transcripts, goals).
 - **Outputs Produced**: Updated Project Pivot Note, requested deliverable file(s) using `templates/` localized to the
   resolved vault language, filename hygiene findings (if any), and a concise status summary (`stage`, `health`,
   `blockers`, `next actions`) for the caller to index.

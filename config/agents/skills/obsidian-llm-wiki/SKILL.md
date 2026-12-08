@@ -10,16 +10,37 @@ Maintain a P.A.R.A.-structured Obsidian vault through a scoped `0 Context 🗂�
 
 ---
 
-## 1. Vault Root Resolution & Safety Rules
+## 1. Vault Root Resolution, Rules & Language Gate
 
 Resolve the Obsidian vault root in strict priority order:
 
 1. Use `$OBSIDIAN_VAULT_PATH` if set and non-empty.
-2. Fall back to `"$HOME/Mon Drive/Obsidian"`.
+2. Fall back to `"$HOME/Mon Drive/Obsidian"` if it exists.
+3. Otherwise fall back to `"$HOME/Google Drive/Mon Drive/Obsidian"`.
 
 ```bash
-VAULT_ROOT="${OBSIDIAN_VAULT_PATH:-$HOME/Mon Drive/Obsidian}"
+if [ -n "${OBSIDIAN_VAULT_PATH:-}" ]; then
+  VAULT_ROOT="$OBSIDIAN_VAULT_PATH"
+elif [ -d "$HOME/Mon Drive/Obsidian" ]; then
+  VAULT_ROOT="$HOME/Mon Drive/Obsidian"
+else
+  VAULT_ROOT="$HOME/Google Drive/Mon Drive/Obsidian"
+fi
 ```
+
+### Mandatory Vault Rules & Language Preservation
+
+- **Read `rules/` First (Required)**: Before reading, triaging, creating, or updating any vault note, read
+  `"$VAULT_ROOT/rules/README.md"` and any relevant complementary files in `"$VAULT_ROOT/rules/"` to lock the vault's
+  target language, naming, and folder conventions.
+- **Fail-Safe Warning on Inaccessible `rules/`**: If `"$VAULT_ROOT/rules/"` or `"$VAULT_ROOT/rules/README.md"` is
+  missing, unreadable, or blocked by harness permissions, **do NOT silently fall back to English** or default
+  conventions. Emit an explicit warning naming the inaccessible path and ask the user whether to continue (and in which
+  language) before proceeding.
+- **Never Translate Vault Content**: Strictly preserve the vault's configured language and source note language across
+  all operations. **NEVER translate** extracted daily-note items, `0 Context 🗂️/` summaries (`Projects.md`,
+  `Contact.md`, `Emails.md`, `Inbox Triage Rules.md`), `1 Projects 💎/` deliverables, or `2 Areas 📚/` profiles into
+  English or any other language.
 
 ### Mandatory Path & Harness Rules
 
@@ -27,8 +48,6 @@ VAULT_ROOT="${OBSIDIAN_VAULT_PATH:-$HOME/Mon Drive/Obsidian}"
   `Inbox Triage Rules.md`). Always wrap `"$VAULT_ROOT"` and every subpath in double quotes in shell commands.
 - **Harness Permissions**: Respect the active harness's vault read/write permissions. Never bypass an access denial or
   silently choose another directory. Ask confirmation before modifying, moving, or archiving vault notes when required.
-- **Vault Rules Check**: Read `"$VAULT_ROOT/rules/README.md"` if present to respect vault-level language, naming, and
-  folder conventions.
 
 ---
 
@@ -81,14 +100,15 @@ Follow this order on every vault task to minimize token and filesystem overhead:
 Delegate all project structure, methodology, deliverables, and inside-folder filename hygiene in
 `"$VAULT_ROOT/1 Projects 💎/"` to the `obsidian-project-management` skill:
 
-1. **Route Scope & Path**: Resolve `"$VAULT_ROOT"`, scope (`Personnel` or `Professionnel`), optional
-   `"$VAULT_ROOT/rules/README.md"`, and target project path under `"$VAULT_ROOT/1 Projects 💎/<Scope>/"` (including
+1. **Route Scope & Path**: Resolve `"$VAULT_ROOT"`, read `"$VAULT_ROOT/rules/README.md"` and relevant files in
+   `"$VAULT_ROOT/rules/"` (warn and ask confirmation if inaccessible), resolve scope (`Personnel` or `Professionnel`),
+   and determine the target project path under `"$VAULT_ROOT/1 Projects 💎/<Scope>/"` (including
    `<Company Name>/<Project Name>/` when organization-scoped per `obsidian-project-management` or vault rules).
 2. **Delegate Execution**: Invoke `obsidian-project-management` for project initialization (`init`), stage gate reviews
    (`advance-stage`), planning/minutes (`plan`, `prepare-minutes`), filename hygiene (`audit-hygiene`), or Stage 5
-   closure (`close`).
+   closure (`close`), passing `"$VAULT_ROOT/rules/"` context so output stays in the vault language.
 3. **Sync `0 Context 🗂️/<Scope>/Projects.md`**: After any project creation or update, update the matching entry in
-   `"$VAULT_ROOT/0 Context 🗂️/<Scope>/Projects.md"` with:
+   `"$VAULT_ROOT/0 Context 🗂️/<Scope>/Projects.md"` in the vault's resolved language (no translation) with:
    - Project name and `[[wikilink]]` to the Project Pivot Note (`README.md` or `<Project Name>.md`).
    - Current `stage`, `status`, priority, and concise 1-line summary / next action.
 4. **Handle Stage 5 Closure & Archiving**:
@@ -100,22 +120,27 @@ Delegate all project structure, methodology, deliverables, and inside-folder fil
 
 ### Workflow 2: Contact & Area Management
 
-Keep `Contact.md` lightweight while storing rich context in `"$VAULT_ROOT/2 Areas 📚/"`:
+Keep `Contact.md` lightweight while storing rich context in `"$VAULT_ROOT/2 Areas 📚/"`, strictly preserving the vault's
+resolved language from `"$VAULT_ROOT/rules/"` without translating profiles or summaries:
 
 1. Read `"$VAULT_ROOT/0 Context 🗂️/<Scope>/Contact.md"` first to check for existing entries.
 2. Inspect top-level folders inside `"$VAULT_ROOT/2 Areas 📚/"` (not a full vault scan) to match existing placement for
    detailed contact profiles (e.g., `2 Areas 📚/<Scope>/Contacts/` or `2 Areas 📚/Contacts/`).
-3. Create or update the detailed profile note in `"$VAULT_ROOT/2 Areas 📚/"` (role, team/organization, key context,
-   decisions, and `[[wikilinks]]` to related projects).
+3. Create or update the detailed profile note in `"$VAULT_ROOT/2 Areas 📚/"` in the resolved vault language (role,
+   team/organization, key context, decisions, and `[[wikilinks]]` to related projects).
 4. Add or update the concise 1-line entry in `"$VAULT_ROOT/0 Context 🗂️/<Scope>/Contact.md"` linking to the profile via
-   `[[wikilink]]` without duplicating full profile prose.
+   `[[wikilink]]` without duplicating full profile prose or translating existing entries.
 
 ### Workflow 3: Daily Notes Extraction (`obsidian-daily-notes` Interoperability)
 
-Extract durable knowledge from daily notes without modifying the `obsidian-daily-notes` skill or note format:
+Extract durable knowledge from daily notes without modifying the `obsidian-daily-notes` skill or note format, and
+**strictly preserve the source note and vault language (NEVER translate triage items into English)**:
 
-1. Read the targeted daily note(s) for the requested date(s) or file path(s).
-2. Extract only durable items matching the target scope (`Personnel` or `Professionnel`):
+1. Confirm `"$VAULT_ROOT/rules/README.md"` and relevant `"$VAULT_ROOT/rules/"` files have been read (emit a warning and
+   ask confirmation if `rules/` is inaccessible), then read the targeted daily note(s) for the requested date(s) or file
+   path(s).
+2. Extract only durable items matching the target scope (`Personnel` or `Professionnel`), keeping every summary,
+   decision, action, contact note, and `[[wikilink]]` in the source note's / vault's resolved language:
    - **Project decisions, milestones, and actions**: Delegate updates to `obsidian-project-management` for the target
      folder in `"$VAULT_ROOT/1 Projects 💎/"`, then refresh `"$VAULT_ROOT/0 Context 🗂️/<Scope>/Projects.md"`.
    - **New or updated contacts**: Update `"$VAULT_ROOT/0 Context 🗂️/<Scope>/Contact.md"` and the linked profile in
