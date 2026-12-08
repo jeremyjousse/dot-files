@@ -10,11 +10,15 @@ note titles and `[[wikilinks]]` render naturally across Obsidian, scripts, and A
 
 Always determine the vault's target language **before** flagging or renaming files:
 
-1. **Vault Rules File**: Read `<vault-root>/rules/README.md` (or a caller-supplied rules file). Treat any explicit
-   language, filename, or folder convention defined there as authoritative.
-2. **Prompt / Caller Override**: Use the language explicitly requested by the user or delegating skill if no vault
-   rules file defines one.
-3. **Default Fallback**: Use **English** when neither a vault rules file nor the caller specifies a language.
+1. **Vault Rules Files**: Read `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/`
+   (or a caller-supplied rules path). Treat any explicit language, filename, or folder convention defined there as
+   authoritative.
+2. **Prompt / Caller Override**: Use the language explicitly requested by the user or delegating skill when `rules/`
+   does not define one.
+3. **Fail-Safe Confirmation Gate (No Silent Fallback)**: If `<vault-root>/rules/` is missing or unreadable, or if
+   neither vault rules nor an explicit user/caller instruction specifies the language,
+   **do NOT silently fall back to English**. Emit an explicit warning and ask the user to confirm the target language
+   before flagging, creating, or renaming files.
 
 ---
 
@@ -25,8 +29,8 @@ Always determine the vault's target language **before** flagging or renaming fil
   vault uses numbered/emoji top-level areas, while keeping the project folder name itself in Title Case.
 - **Professional / Organization-Scoped Path**: Route professional projects under
   `<Projects Root>/<Professional Folder>/<Company Name>/<Project Name>/` (where `<Professional Folder>` matches
-  `rules/README.md` or the resolved vault language: `Professional` in English, `Professionnel` in French), keeping both
-  `<Company Name>` and `<Project Name>` in Title Case with spaces.
+  `<vault-root>/rules/` or the resolved vault language: `Professional` in English, `Professionnel` in French), keeping
+  both `<Company Name>` and `<Project Name>` in Title Case with spaces.
 - **Project Pivot Note**: `README.md` or `<Project Name>.md` (e.g., `Customer Portal Migration.md` or
   `Migration Portail Client.md`).
 - **Deliverable Files**: Standard Title Case with spaces (`.md`) in the resolved vault language; prefix dated meeting
@@ -34,7 +38,7 @@ Always determine the vault's target language **before** flagging or renaming fil
   `2026-03-10 Comité de Pilotage.md`). Never use kebab-case (`project-brief.md`) or snake_case (`action_plan.md`) in
   the vault.
 - **Accents & Characters**: Standard language diacritics (`é`, `è`, `ê`, `ô`, `ç`, etc.) are valid when they match the
-  vault's resolved language unless `rules/README.md` specifies ASCII-only filenames. Always avoid filesystem-unsafe
+  vault's resolved language unless `<vault-root>/rules/` specifies ASCII-only filenames. Always avoid filesystem-unsafe
   characters (`/ \ : * ? " < > |`).
 
 ---
@@ -57,10 +61,10 @@ Flag a folder or file during a **Filename Hygiene Check** when any of the follow
 
 ## Canonical Filename Mapping Table
 
-Use the column matching the vault's resolved language (from `rules/README.md`, defaulting to English). Adapt similarly
-for any other language specified in `rules/README.md`.
+Use the column matching the vault's resolved language (from `<vault-root>/rules/` or user confirmation). Adapt similarly
+for any other language specified in `<vault-root>/rules/`.
 
-| Role / Deliverable | Canonical English *(Default)* | Example French *(when `rules/README.md` = French)* | Common Non-Standard Patterns to Flag |
+| Role / Deliverable | Canonical English *(Reference)* | Example French *(when `rules/` = French)* | Common Non-Standard Patterns to Flag |
 | --- | --- | --- | --- |
 | Project Pivot Note | `README.md` or `<Project Name>.md` | `README.md` or `<Nom du Projet>.md` | `projet.md`, `fiche-projet.md`, `synthese-projet.md` |
 | Project Brief / Scoping Note | `Project Brief.md` | `Note de Cadrage.md` | `note-de-cadrage.md`, `project-brief.md`, `etude-projet.md` |
@@ -87,7 +91,10 @@ Never rename files silently in an active vault. Follow these five steps:
 
 ### Step 0: Resolve Vault Rules
 
-Read `<vault-root>/rules/README.md` (if present) and confirm the target language and naming convention before auditing.
+Read `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/` to confirm the target
+language and naming convention before auditing. If `rules/` is inaccessible or specifies no language (and no explicit
+language instruction was given), emit an explicit warning and ask the user to confirm the target language before
+auditing.
 
 ### Step 1: Audit & Link Discovery
 
@@ -99,7 +106,7 @@ Read `<vault-root>/rules/README.md` (if present) and confirm the target language
 ### Step 2: Propose Migration Plan (Wait for Confirmation)
 
 Present a compact table to the user before touching any file (example for an English vault; adapt target column to
-match `rules/README.md`):
+match `<vault-root>/rules/`):
 
 | Current Path | Proposed Path | Inbound Links to Update |
 | --- | --- | --- |
@@ -116,7 +123,7 @@ After explicit user confirmation:
 3. Optionally add the former filename (without `.md`) under YAML frontmatter `aliases:` if external bookmarks or habit
    lookups benefit from temporary searchability.
 4. Keep YAML frontmatter keys (`stage`, `status`, `type`) aligned with canonical English values (unless overridden by
-   `rules/README.md`) while preserving all existing project facts verbatim.
+   `<vault-root>/rules/`) while preserving all existing project facts verbatim.
 
 ### Step 4: Post-Migration Verification
 
