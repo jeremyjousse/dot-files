@@ -16,6 +16,20 @@
 			},
 		},
 	},
+	"provider": {
+		"ollama": {
+		"npm": "@ai-sdk/openai-compatible",
+		"name": "Ollama (local)",
+		"options": {
+			"baseURL": "http://localhost:11434/v1"
+		},
+		"models": {
+			"gemma4:latest": {
+			"name": "Gemma 4 8B (local)"
+			}
+		}
+		}
+	},
 	"permissions": [
 		{ "action": "external_directory", "resource": "*", "effect": "ask" },
 		{ "action": "shell", "resource": "*", "effect": "ask" },
