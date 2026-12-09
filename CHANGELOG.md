@@ -1,3 +1,11 @@
+# [0.54.0](https://github.com/jeremyjousse/dot-files/compare/v0.53.0...v0.54.0) (2026-12-09)
+
+
+### Features
+
+* **agents:** migrate Obsidian skills and agents to Obsidian CLI ([f449ca5](https://github.com/jeremyjousse/dot-files/commit/f449ca5244d611e14a898c41502252ecc8a37a61)), closes [#97](https://github.com/jeremyjousse/dot-files/issues/97)
+* **antigravity:** add shared Obsidian rule and bootstrap symlink ([4e8b668](https://github.com/jeremyjousse/dot-files/commit/4e8b66812ca3b12ef2fd09338abd6914c29c9020))
+
 # [0.53.0](https://github.com/jeremyjousse/dot-files/compare/v0.52.1...v0.53.0) (2026-12-08)
 
 
