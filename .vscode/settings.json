@@ -20,15 +20,8 @@
 		"nix",
 		"opencode"
 	],
-	"editor.formatOnSave": true,
-	"editor.defaultFormatter": "oxc.oxc-vscode",
 	"files.associations": {
 		"*Brewfile": "ruby"
-	},
-	"[markdown]": {
-		"editor.defaultFormatter": "rvben.rumdl",
-		"editor.formatOnSave": true,
-		"editor.formatOnPaste": true
 	},
 	"editor.codeActionsOnSave": {
 		"source.fixAll.rumdl": "explicit"
@@ -69,11 +62,5 @@
 		"Wocabulary",
 		"worktrunk",
 		"zoxide"
-	],
-	"[shellscript]": {
-		"editor.defaultFormatter": "mkhl.shfmt"
-	},
-	"[jsonc]": {
-		"editor.defaultFormatter": "oxc.oxc-vscode"
-	}
+	]
 }
