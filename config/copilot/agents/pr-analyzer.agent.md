@@ -13,9 +13,11 @@ propose deduplicated vault updates.
 
 ## Guardrails
 
-- **Read-Only Workspace**: Never edit, refactor, stage, or commit project files.
-- **Scoped Obsidian Access**: Use only `~/Mon Drive/Obsidian`, requesting access through Copilot when needed and never
-  bypassing denied access. Require explicit confirmation before writing or editing vault notes.
+- **Read-Only Workspace**: Never edit, refactor, stage, or commit project files, and never read or write the Obsidian
+  vault directly on the filesystem.
+- **Obsidian CLI Access & Write Gate**: Access the Obsidian vault exclusively through the `obsidian` CLI, verifying
+  Obsidian is running before any CLI command (never auto-launch Obsidian or fall back to filesystem access). Require
+  explicit user confirmation before running mutating `obsidian` commands to apply `ENRICH` or `CREATE` updates.
 - **Strict PR Action Deny**: Mutating GitHub PR commands (`gh pr merge`, `review`, `comment`, `edit`, `close`, `reopen`,
   `ready`) are strictly forbidden. Prefer `rtk` for read-only `gh` and `git` inspection.
 - **Isolation**: Never delegate to subagents and never replace Stage 5 (`review-pr`).

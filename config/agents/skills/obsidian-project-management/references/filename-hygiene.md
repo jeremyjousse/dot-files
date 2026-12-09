@@ -8,17 +8,19 @@ note titles and `[[wikilinks]]` render naturally across Obsidian, scripts, and A
 
 ## Target Language Resolution
 
-Always determine the vault's target language **before** flagging or renaming files:
+Always determine the vault's target language **before** flagging or renaming files (after completing the **Obsidian CLI
+Readiness Preflight** in `SKILL.md`):
 
-1. **Vault Rules Files**: Read `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/`
-   (or a caller-supplied rules path). Treat any explicit language, filename, or folder convention defined there as
-   authoritative.
+1. **Vault Rules Files**: List and read `rules/README.md` and complementary rule files under `rules/` via `obsidian` CLI
+   (`obsidian [vault="$OBSIDIAN_VAULT"] files folder="rules"` and
+   `obsidian [vault="$OBSIDIAN_VAULT"] read path="rules/README.md"`), or a caller-supplied vault-relative rules path.
+   Treat any explicit language, filename, or folder convention defined there as authoritative.
 2. **Prompt / Caller Override**: Use the language explicitly requested by the user or delegating skill when `rules/`
    does not define one.
-3. **Fail-Safe Confirmation Gate (No Silent Fallback)**: If `<vault-root>/rules/` is missing or unreadable, or if
-   neither vault rules nor an explicit user/caller instruction specifies the language,
-   **do NOT silently fall back to English**. Emit an explicit warning and ask the user to confirm the target language
-   before flagging, creating, or renaming files.
+3. **Fail-Safe Confirmation Gate (No Silent Fallback)**: If `rules/` is missing or unreadable via CLI, or if neither
+   vault rules nor an explicit user/caller instruction specifies the language, **do NOT silently fall back to English**.
+   Emit an explicit warning and ask the user to confirm the target language before flagging, creating, or renaming
+   files.
 
 ---
 
@@ -29,8 +31,8 @@ Always determine the vault's target language **before** flagging or renaming fil
   vault uses numbered/emoji top-level areas, while keeping the project folder name itself in Title Case.
 - **Professional / Organization-Scoped Path**: Route professional projects under
   `<Projects Root>/<Professional Folder>/<Company Name>/<Project Name>/` (where `<Professional Folder>` matches
-  `<vault-root>/rules/` or the resolved vault language: `Professional` in English, `Professionnel` in French), keeping
-  both `<Company Name>` and `<Project Name>` in Title Case with spaces.
+  `rules/` or the resolved vault language: `Professional` in English, `Professionnel` in French), keeping both
+  `<Company Name>` and `<Project Name>` in Title Case with spaces.
 - **Project Pivot Note**: `README.md` or `<Project Name>.md` (e.g., `Customer Portal Migration.md` or
   `Migration Portail Client.md`).
 - **Deliverable Files**: Standard Title Case with spaces (`.md`) in the resolved vault language; prefix dated meeting
@@ -38,7 +40,7 @@ Always determine the vault's target language **before** flagging or renaming fil
   `2026-03-10 Comité de Pilotage.md`). Never use kebab-case (`project-brief.md`) or snake_case (`action_plan.md`) in
   the vault.
 - **Accents & Characters**: Standard language diacritics (`é`, `è`, `ê`, `ô`, `ç`, etc.) are valid when they match the
-  vault's resolved language unless `<vault-root>/rules/` specifies ASCII-only filenames. Always avoid filesystem-unsafe
+  vault's resolved language unless `rules/` specifies ASCII-only filenames. Always avoid filesystem-unsafe
   characters (`/ \ : * ? " < > |`).
 
 ---
@@ -61,8 +63,8 @@ Flag a folder or file during a **Filename Hygiene Check** when any of the follow
 
 ## Canonical Filename Mapping Table
 
-Use the column matching the vault's resolved language (from `<vault-root>/rules/` or user confirmation). Adapt similarly
-for any other language specified in `<vault-root>/rules/`.
+Use the column matching the vault's resolved language (from `rules/` or user confirmation). Adapt similarly for any
+other language specified in `rules/`.
 
 | Role / Deliverable | Canonical English *(Reference)* | Example French *(when `rules/` = French)* | Common Non-Standard Patterns to Flag |
 | --- | --- | --- | --- |
@@ -87,26 +89,32 @@ for any other language specified in `<vault-root>/rules/`.
 
 ## Safe Obsidian Migration Protocol
 
-Never rename files silently in an active vault. Follow these five steps:
+Never rename files silently in an active vault. Run all discovery, rename/move, and verification steps through the
+`obsidian` CLI (no direct filesystem moves or edits). Follow these five steps:
 
 ### Step 0: Resolve Vault Rules
 
-Read `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/` to confirm the target
-language and naming convention before auditing. If `rules/` is inaccessible or specifies no language (and no explicit
-language instruction was given), emit an explicit warning and ask the user to confirm the target language before
-auditing.
+Complete the **Obsidian CLI Readiness Preflight**, then read `rules/README.md` and complementary rule files under
+`rules/` via CLI (`obsidian [vault="$OBSIDIAN_VAULT"] files folder="rules"` and
+`obsidian [vault="$OBSIDIAN_VAULT"] read path="rules/README.md"`) to confirm the target language and naming convention
+before auditing. If `rules/` is inaccessible or specifies no language (and no explicit language instruction was given),
+emit an explicit warning and ask the user to confirm the target language before auditing.
 
 ### Step 1: Audit & Link Discovery
 
-1. List all directories and `.md` files inside the target project folder (and parent folder if auditing a portfolio).
+1. List all folders and `.md` files inside the target project folder via
+   `obsidian [vault="$OBSIDIAN_VAULT"] folders folder="..."` and
+   `obsidian [vault="$OBSIDIAN_VAULT"] files folder="..." ext=md` (and the parent folder if auditing a portfolio).
 2. Flag every folder or filename violating the resolved target language or Title Case with spaces convention.
-3. Search the vault for all inbound Obsidian `[[wikilinks]]`, `[[Old Name|Alias]]`, embeds `![[Old Name]]`, and
-   relative Markdown links `[text](Old%20Name.md)` pointing to any flagged file.
+3. Discover all inbound Obsidian `[[wikilinks]]`, `[[Old Name|Alias]]`, embeds `![[Old Name]]`, and relative Markdown
+   links `[text](Old%20Name.md)` pointing to any flagged file using
+   `obsidian [vault="$OBSIDIAN_VAULT"] backlinks path="..."` and
+   `obsidian [vault="$OBSIDIAN_VAULT"] search:context query="<Old Name>"`.
 
 ### Step 2: Propose Migration Plan (Wait for Confirmation)
 
 Present a compact table to the user before touching any file (example for an English vault; adapt target column to
-match `<vault-root>/rules/`):
+match `rules/`):
 
 | Current Path | Proposed Path | Inbound Links to Update |
 | --- | --- | --- |
@@ -117,15 +125,23 @@ match `<vault-root>/rules/`):
 
 After explicit user confirmation:
 
-1. Rename each file (and folder, if approved) to its canonical Title Case path with spaces in the resolved vault
-   language.
-2. Update every inbound `[[wikilink]]`, embed, and Markdown link across the affected notes.
-3. Optionally add the former filename (without `.md`) under YAML frontmatter `aliases:` if external bookmarks or habit
-   lookups benefit from temporary searchability.
+1. Rename or move each file to its canonical Title Case path with spaces in the resolved vault language via
+   `obsidian [vault="$OBSIDIAN_VAULT"] rename path="..." name="..."` or
+   `obsidian [vault="$OBSIDIAN_VAULT"] move path="..." to="..."` so Obsidian updates inbound `[[wikilinks]]` and embeds
+   across the vault natively. (When moving an entire project folder, move its files into the target folder path via
+   `obsidian move`.)
+2. Verify whether any raw Markdown links (`[text](Old%20Name.md)`) need updating via
+   `obsidian [vault="$OBSIDIAN_VAULT"] search:context query="Old%20Name"`.
+3. Optionally add the former filename (without `.md`) under YAML frontmatter `aliases:` via
+   `obsidian [vault="$OBSIDIAN_VAULT"] property:set path="..." name="aliases" value="..." type=list` if external
+   bookmarks or habit lookups benefit from temporary searchability.
 4. Keep YAML frontmatter keys (`stage`, `status`, `type`) aligned with canonical English values (unless overridden by
-   `<vault-root>/rules/`) while preserving all existing project facts verbatim.
+   `rules/`) while preserving all existing project facts verbatim.
 
 ### Step 4: Post-Migration Verification
 
-1. Confirm zero stale references to old filenames remain in the project folder and discovered inbound notes.
-2. Confirm the Project Pivot Note links every active deliverable via updated `[[wikilinks]]`.
+1. Confirm zero stale references to old filenames remain via
+   `obsidian [vault="$OBSIDIAN_VAULT"] search query="<Old Name>"` and
+   `obsidian [vault="$OBSIDIAN_VAULT"] unresolved verbose`.
+2. Confirm the Project Pivot Note links every active deliverable via updated `[[wikilinks]]` using
+   `obsidian [vault="$OBSIDIAN_VAULT"] links path="..."`.
