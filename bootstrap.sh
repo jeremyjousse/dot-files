@@ -23,6 +23,7 @@ create_folder "$HOME"/.config
 create_folder "$HOME"/.config/opencode
 create_folder "$HOME"/.pi/agent
 create_folder "$HOME"/.copilot
+create_folder "$HOME"/.gemini/config
 create_folder "$HOME"/Development/Personal
 
 link_config_files "$PWD"/config/zsh/.zshrc "$HOME"/.zshrc
@@ -44,6 +45,8 @@ link_config_files "$HOME"/.agents/instructions/minimalist-engineering.instructio
 
 link_config_files "$PWD"/config/copilot/agents "$HOME"/.copilot/agents
 link_config_files "$HOME"/.agents/instructions "$HOME"/.copilot/instructions
+
+link_config_files "$PWD"/config/antigravity/rules "$HOME"/.gemini/config/rules
 
 ## To Remove next release
 [ -L "$HOME"/.copilot/prompts ] && unlink "$HOME"/.copilot/prompts
