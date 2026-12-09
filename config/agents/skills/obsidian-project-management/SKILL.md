@@ -11,26 +11,52 @@ filename hygiene checks. Works both standalone and when delegated by a vault or 
 
 ---
 
+## Obsidian CLI Readiness Preflight (Mandatory First Step)
+
+All vault reads, writes, searches, property updates, and file renames/moves MUST go through the `obsidian` CLI using
+vault-relative paths. Never read, search, create, edit, or move vault files directly on the filesystem, never
+auto-launch Obsidian, and never fall back to filesystem paths (`$OBSIDIAN_VAULT_PATH`, `~/Mon Drive/Obsidian`, or
+`~/Google Drive/Mon Drive/Obsidian`).
+
+Before running ANY `obsidian` CLI command, run these three standalone checks in order:
+
+```bash
+pgrep -x Obsidian
+which obsidian
+obsidian vault="$OBSIDIAN_VAULT" vault
+```
+
+- If `$OBSIDIAN_VAULT` is unset or empty (default `"Obsidian"` via `lib/lib.sh`), omit `vault=...` and run
+  `obsidian vault` to target the active vault. Always place `vault="$OBSIDIAN_VAULT"` **before** the subcommand when
+  targeting a specific vault.
+- Alert the user immediately and stop if `pgrep -x Obsidian` or `which obsidian` exits non-zero, or if
+  `obsidian ... vault` returns empty output or contains `Vault not found`, `unable to find Obsidian`, or `Error:`
+  anywhere in stdout/stderr (the CLI can return exit code `0` on errors).
+
+---
+
 ## Core Rules
 
 - **Public, Company-Agnostic Methodology**: Keep all methodology, templates, and generated content strictly
   company-agnostic. Never include company-specific names, internal acronyms, or proprietary tool references.
-- **Vault Language & Rules Resolution**: Before creating, updating, or auditing any project note or filename, read
-  `<vault-root>/rules/README.md` and any complementary rule files under `<vault-root>/rules/` (or an explicitly
-  provided rules path) for language, naming, and folder conventions. Resolve the target output language in strict
-  priority order:
-  1. **Vault rules files** (`<vault-root>/rules/README.md` and complementary files under `<vault-root>/rules/` —
-     authoritative source of truth for vault language and conventions).
+- **Vault Language & Rules Resolution**: Before creating, updating, or auditing any project note or filename, list and
+  read vault rules via CLI (`obsidian [vault="$OBSIDIAN_VAULT"] files folder="rules"` and
+  `obsidian [vault="$OBSIDIAN_VAULT"] read path="rules/README.md"`, plus complementary rule files under `rules/` or an
+  explicitly provided rules path) for language, naming, and folder conventions. Resolve the target output language in
+  strict priority order:
+  1. **Vault rules files** (`rules/README.md` and complementary files under `rules/` — authoritative source of truth for
+     vault language and conventions).
   2. **Explicit user or caller instruction** (language explicitly requested in the prompt or delegation payload).
-  3. **Fail-Safe Confirmation Gate (No Silent Fallback)**: If `<vault-root>/rules/` is missing or unreadable, or if
-     neither vault rules nor an explicit user/caller instruction specifies the language, **do NOT silently fall back to
-     English**. Emit an explicit warning explaining what is missing or inaccessible and ask the user to confirm the
-     target language (and whether to continue) before creating, updating, or auditing notes.
+  3. **Fail-Safe Confirmation Gate (No Silent Fallback)**: If `rules/` or `rules/README.md` is missing (`Error: File ...
+     not found`) or unreadable, or if neither vault rules nor an explicit user/caller instruction specifies the
+     language, **do NOT silently fall back to English**. Emit an explicit warning explaining what is missing or
+     inaccessible and ask the user to confirm the target language (and whether to continue) before creating, updating,
+     or auditing notes.
   Localize all generated note prose, headings, table labels, and Title Case deliverable filenames into the resolved
   vault language without translating existing source terms away from that language. Keep YAML frontmatter keys and
   canonical enum values (`type`, `status`, `stage`, `profile`, `substage`, `health`, `planning_mode`,
-  `priority_triangle`) in English for cross-vault queryability unless `<vault-root>/rules/` explicitly defines custom
-  frontmatter keys.
+  `priority_triangle`) in English for cross-vault queryability unless `rules/` explicitly defines custom frontmatter
+  keys.
 - **Sequential Non-Overlapping Stages**: Progress chronologically through Stages `1` to `5`. Never start the next stage
   without confirming the current stage's exit gate (**Go / No-Go**).
 - **Obsidian-Native Structure**: Use YAML frontmatter, `[[wikilinks]]`, concise Markdown tables, callouts, and optional
@@ -86,24 +112,26 @@ on-demand deliverables via `[[wikilinks]]`.
 
 ### Folder Routing (Standard vs. Professional Projects)
 
-Resolve `<Projects Root>` and category subfolder names from `<vault-root>/rules/README.md`, complementary rule files
-under `<vault-root>/rules/`, and existing vault directories (preserving any vault-specific prefix such as
-numbered/emoji PARA roots, or defaulting to `Projects/`):
+Resolve `<Projects Root>` and category subfolder names from `rules/README.md`, complementary rule files under `rules/`,
+and existing vault folders (`obsidian [vault="$OBSIDIAN_VAULT"] folders`) preserving any vault-specific prefix such as
+numbered/emoji PARA roots, or defaulting to `Projects/`:
 
 - **Standard / Personal Project**: `<Projects Root>/<Project Name>/`
-  *(or `<Projects Root>/<Personal Folder>/<Project Name>/` when defined in `<vault-root>/rules/`)*.
+  *(or `<Projects Root>/<Personal Folder>/<Project Name>/` when defined in `rules/`)*.
 - **Professional / Company Project**: When the user requests a professional/work project scoped to an organization
   (e.g., *"create a pro project `<Company Name>` `<Project Name>`"*), create it under:
   `<Projects Root>/<Professional Folder>/<Company Name>/<Project Name>/`
-  - Resolve `<Professional Folder>` from `<vault-root>/rules/`, existing vault folders, or the resolved vault language
+  - Resolve `<Professional Folder>` from `rules/`, existing vault folders, or the resolved vault language
     (`Professional` in English, `Professionnel` in French).
   - Keep both `<Company Name>` and `<Project Name>` in standard Title Case with spaces.
-  - If the user asks for a professional project without specifying `<Company Name>`, check `<vault-root>/rules/` for a
-    default organization or ask one focused question before creating the folder.
+  - If the user asks for a professional project without specifying `<Company Name>`, check `rules/` for a default
+    organization or ask one focused question before creating the folder.
 
 Templates under `templates/` are written in generic English as canonical skeletons. When generating vault files,
-localize headings, prose, table labels, and deliverable filenames into the vault's resolved language from
-`<vault-root>/rules/` (see `references/filename-hygiene.md` for canonical localized filenames).
+localize headings, prose, table labels, and deliverable filenames into the vault's resolved language from `rules/` (see
+`references/filename-hygiene.md` for canonical localized filenames). Write vault notes using
+`obsidian [vault="$OBSIDIAN_VAULT"] create path="..." content="..."` (using `\n` for newlines and double-quoting paths
+with spaces or emojis).
 
 | Deliverable | Template Path | Vault Filename *(English example)* | When to Create |
 | --- | --- | --- | --- |
@@ -126,10 +154,11 @@ and next actions.
 
 ### 1. Initialize a Project (Stage 1: Study)
 
-1. Read `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/` (if `rules/` is
-   inaccessible or neither `rules/` nor the caller specifies a language, emit a warning and ask the user to confirm
-   before continuing), then inspect existing vault roots to resolve the target language, naming rules,
-   `<Projects Root>`, and target path (routing professional projects to
+1. Complete the **Obsidian CLI Readiness Preflight**, read `rules/README.md` and complementary rule files under `rules/`
+   via CLI (if `rules/` is inaccessible or neither `rules/` nor the caller specifies a language, emit a warning and ask
+   the user to confirm before continuing), then inspect existing vault roots via
+   `obsidian [vault="$OBSIDIAN_VAULT"] folders` to resolve the target language, naming rules, `<Projects Root>`, and
+   vault-relative target path (routing professional projects to
    `<Projects Root>/<Professional Folder>/<Company Name>/<Project Name>/`); run the **Filename Hygiene Check** if
    attaching to an existing vault folder.
 2. Gather or confirm core intake fields (ask focused questions only for missing essentials):
@@ -138,58 +167,66 @@ and next actions.
    - Problem statement, purpose ("the why"), and Sponsor / Project Manager.
    - Draft **SMART objectives** and explicit **Cost / Time / Quality** ranking (`1` fixed -> `3` flexible).
    - Target deadline or planning mode (`retro-planning` vs. `forward`).
-3. Create the **Project Pivot Note** (`README.md` or `<Project Name>.md`) from `templates/project-pivot.md`, localized
-   to the resolved vault language (`stage: 1-study`, `status: active`).
+3. Create the **Project Pivot Note** (`README.md` or `<Project Name>.md`) via
+   `obsidian [vault="$OBSIDIAN_VAULT"] create path="<target-folder>/README.md" content="..."` from
+   `templates/project-pivot.md`, localized to the resolved vault language (`stage: 1-study`, `status: active`).
 4. For non-trivial initiatives, create the localized **Project Brief** (e.g., `Project Brief.md` in English or
-   `Note de Cadrage.md` in French) from `templates/project-brief.md` and link it from the Pivot Note via `[[wikilink]]`.
+   `Note de Cadrage.md` in French) via `obsidian [vault="$OBSIDIAN_VAULT"] create` from `templates/project-brief.md` and
+   link it from the Pivot Note via `[[wikilink]]`.
 
 ### 2. Advance Stage & Gate Review
 
-1. Inspect the Pivot Note and linked deliverables against the current stage checklist in
-   `references/lifecycle-stages.md`.
-2. Verify all mandatory gate deliverables exist and flag any missing evidence, unmitigated high risks, or unresolved
-   dependencies.
+1. Read the Pivot Note and linked deliverables via `obsidian [vault="$OBSIDIAN_VAULT"] read` and check them against the
+   current stage checklist in `references/lifecycle-stages.md`.
+2. Verify all mandatory gate deliverables exist (`obsidian [vault="$OBSIDIAN_VAULT"] files folder="<target-folder>"`)
+   and flag any missing evidence, unmitigated high risks, or unresolved dependencies.
 3. Require explicit **Go / No-Go** confirmation before incrementing `stage` (`1-study` -> `2-frame` -> `3-build-test`
    -> `4-deploy` -> `5-close`; for IT profile, track `substage`: `3a-design`, `3b-development`, `3c-uat`).
-4. Update the Pivot Note frontmatter (`stage`, `updated`), Milestones table, and Decision Log in the vault's resolved
-   language.
+4. Update the Pivot Note frontmatter via `obsidian [vault="$OBSIDIAN_VAULT"] property:set` (`stage`, `updated`), plus
+   the Milestones table and Decision Log via `obsidian [vault="$OBSIDIAN_VAULT"] append` or `create overwrite` in the
+   vault's resolved language.
 
 ### 3. Plan, Track & Steer
 
-1. **Planning**: Build or refresh the localized Action Plan & WBS (`Action Plan WBS.md` or localized equivalent) from
-   `templates/action-plan-wbs.md` with workstreams, owners, effort, dependencies, critical-path flags, and a 1-page
-   Mermaid Gantt macro-plan.
+1. **Planning**: Build or refresh the localized Action Plan & WBS (`Action Plan WBS.md` or localized equivalent) via
+   `obsidian [vault="$OBSIDIAN_VAULT"] create` from `templates/action-plan-wbs.md` with workstreams, owners, effort,
+   dependencies, critical-path flags, and a 1-page Mermaid Gantt macro-plan.
 2. **Pre-Meeting Prep**:
-   - *Tracking Sync*: Gather factual **Done / Not Done** status from the Action Plan and feature/deliverable updates in
-     `Progress Decisions.md`.
+   - *Tracking Sync*: Read `Action Plan WBS.md` and `Progress Decisions.md` via
+     `obsidian [vault="$OBSIDIAN_VAULT"] read` to gather factual **Done / Not Done** status and feature/deliverable
+     updates.
    - *Steering Committee*: Summarize project health (Scope/Quality, Schedule, Budget), highlight escalations, and
      prepare explicit **decision options with recommendations** beforehand.
 3. **Post-Meeting Minutes & Logs (D+1)**:
    - For formal Tracking Syncs or Steering Committees, generate localized dated minutes (`YYYY-MM-DD Tracking Sync.md` /
-     `YYYY-MM-DD Steering Committee.md` or localized equivalents) from `templates/tracking-steering-minutes.md` and
-     register them in `Meetings.md` (Option A hybrid index).
-   - For ad-hoc syncs or workshops, add a short inline entry directly in `Meetings.md` (`templates/meetings.md`).
+     `YYYY-MM-DD Steering Committee.md` or localized equivalents) via `obsidian [vault="$OBSIDIAN_VAULT"] create` from
+     `templates/tracking-steering-minutes.md` and register them in `Meetings.md` (Option A hybrid index) via
+     `obsidian [vault="$OBSIDIAN_VAULT"] append`.
+   - For ad-hoc syncs or workshops, add a short inline entry directly in `Meetings.md` (`templates/meetings.md`) via
+     `obsidian [vault="$OBSIDIAN_VAULT"] append`.
    - Record important stakeholder exchanges (1-line summary + priority) in `Communications.md`
      (`templates/communications.md`), and sync feature status, decisions (`How` / `What`), and checkpoints into
-     `Progress Decisions.md` (`templates/progress-decisions.md`), the Pivot Note, and `Action Plan WBS.md`.
+     `Progress Decisions.md` (`templates/progress-decisions.md`), the Pivot Note, and `Action Plan WBS.md` via CLI.
 
 ### 4. Close & Retrospective (Stage 5)
 
 1. Compare final delivery against initial SMART objectives, Cost/Time/Quality targets, and baseline milestones.
-2. Generate the localized Closure & Retrospective Report (`Closure Retrospective.md` or localized equivalent) from
-   `templates/closure-retrospective.md` covering performance evaluation, lessons learned (Keep / Improve / Stop /
-   Reusable Assets), operational handover sign-off, and team disengagement.
-3. Update the Pivot Note frontmatter to `stage: 5-close`, `status: completed` (or `cancelled`), and link the closure
-   report via `[[wikilink]]`.
+2. Generate the localized Closure & Retrospective Report (`Closure Retrospective.md` or localized equivalent) via
+   `obsidian [vault="$OBSIDIAN_VAULT"] create` from `templates/closure-retrospective.md` covering performance
+   evaluation, lessons learned (Keep / Improve / Stop / Reusable Assets), operational handover sign-off, and team
+   disengagement.
+3. Update the Pivot Note frontmatter via `obsidian [vault="$OBSIDIAN_VAULT"] property:set` (`stage: 5-close`,
+   `status: completed` or `cancelled`), and link the closure report via `[[wikilink]]`.
 
 ---
 
 ## Filename Hygiene Check (Language & Style Consistency)
 
-Before creating, updating, or auditing project files in an Obsidian vault, resolve the target language and naming
-conventions from `<vault-root>/rules/README.md` and complementary rule files under `<vault-root>/rules/` (or an explicit
-user/caller language instruction; warn and ask user confirmation if `rules/` is inaccessible or language is
-unspecified), then scan the target project folder (and parent project directory when inspecting a portfolio).
+Before creating, updating, or auditing project files in an Obsidian vault, complete the readiness preflight, resolve the
+target language and naming conventions from `rules/README.md` and complementary rule files under `rules/` via CLI (or an
+explicit user/caller language instruction; warn and ask user confirmation if `rules/` is inaccessible or language is
+unspecified), then list files/folders in the target project folder via
+`obsidian [vault="$OBSIDIAN_VAULT"] files folder="..."` and `obsidian [vault="$OBSIDIAN_VAULT"] folders folder="..."`.
 
 1. **Detect**: Flag any project folder or `.md` filename that violates the vault's resolved conventions (read
    `references/filename-hygiene.md` for detection patterns and canonical mappings):
@@ -198,13 +235,18 @@ unspecified), then scan the target project folder (and parent project directory 
    - Kebab-case (`project-brief.md`, `note-de-cadrage.md`) or snake_case (`action_plan.md`) filenames.
    - Cryptic or undated abbreviations (`CR 12 mars.md`, `Copil #3.md`).
 2. **Report Before Renaming**: Present a concise `Current Path -> Proposed Path` table plus every Obsidian
-   `[[wikilink]]` or Markdown link referencing the old filename across the vault.
+   `[[wikilink]]` or Markdown link referencing the old filename across the vault
+   (`obsidian [vault="$OBSIDIAN_VAULT"] backlinks` and `obsidian [vault="$OBSIDIAN_VAULT"] search:context`).
 3. **Confirm & Migrate Safely**: Never silently rename existing vault files. After user confirmation:
-   - Rename files to standard **Title Case with spaces** in the vault's resolved language, preserving `README.md` or
-     `<Project Name>.md` as the Pivot Note.
-   - Update all referencing `[[wikilinks]]` (and `aliases` in frontmatter if temporary backward compatibility is
-     desired).
-   - Confirm zero broken links remain inside the project folder.
+   - Rename or move files to standard **Title Case with spaces** in the resolved vault language using
+     `obsidian [vault="$OBSIDIAN_VAULT"] rename path="..." name="..."` or
+     `obsidian [vault="$OBSIDIAN_VAULT"] move path="..." to="..."` (so Obsidian natively updates inbound `[[wikilinks]]`
+     and embeds across the vault), preserving `README.md` or `<Project Name>.md` as the Pivot Note.
+   - Optionally add the former filename (without `.md`) under YAML frontmatter `aliases:` via
+     `obsidian [vault="$OBSIDIAN_VAULT"] property:set` if temporary backward compatibility is desired.
+   - Confirm zero stale references or broken links remain via
+     `obsidian [vault="$OBSIDIAN_VAULT"] search query="<Old Name>"` and
+     `obsidian [vault="$OBSIDIAN_VAULT"] unresolved verbose`.
 
 ---
 
@@ -212,12 +254,12 @@ unspecified), then scan the target project folder (and parent project directory 
 
 When invoked by another skill or vault orchestrator (e.g., a knowledge-base or wiki manager):
 
-- **Inputs Expected**: Target project folder path (or vault root + `category` / `organization` / `project_name`),
-  requested operation (`init`, `advance-stage`, `plan`, `prepare-minutes`, `close`, or `audit-hygiene`), optional
-  `rules_path` (default `<vault-root>/rules/README.md` plus complementary files under `<vault-root>/rules/`) or
+- **Inputs Expected**: Vault-relative target project folder path (or `vault` name + `category` / `organization` /
+  `project_name`), requested operation (`init`, `advance-stage`, `plan`, `prepare-minutes`, `close`, or
+  `audit-hygiene`), optional `rules_path` (default `rules/README.md` plus complementary files under `rules/`) or
   `language` override, and any source context (notes, meeting transcripts, goals).
-- **Outputs Produced**: Updated Project Pivot Note, requested deliverable file(s) using `templates/` localized to the
-  resolved vault language, filename hygiene findings (if any), and a concise status summary (`stage`, `health`,
-  `blockers`, `next actions`) for the caller to index.
+- **Outputs Produced**: Updated Project Pivot Note, requested deliverable file(s) created via `obsidian` CLI using
+  `templates/` localized to the resolved vault language, filename hygiene findings (if any), and a concise status
+  summary (`stage`, `health`, `blockers`, `next actions`) for the caller to index.
 - **Boundary**: This skill owns project methodology, stage gating, deliverable content, and filename hygiene inside
   the project folder; vault-wide index synchronization remains the caller's responsibility.

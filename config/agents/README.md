@@ -44,10 +44,11 @@ Agents are consolidated into four capability tiers (`config/opencode/agents/` an
   verification.
 - **`sdlc-worker`**: Execution tier (`edit: allow`, `gh pr merge: deny`) for Stage 2/3 development and Stage 5 PR
   workflows.
-- **`pr-analyzer`**: Read-only workspace tier with gated access to `~/Mon Drive/Obsidian` for conceptual PR analysis
+- **`pr-analyzer`**: Read-only workspace tier with gated `obsidian` CLI access for conceptual PR analysis
   (`/pr-analyze`).
 - **`yolo`**: Standalone `mode: primary` agent (`user-invocable: true`, `disable-model-invocation: true` in Copilot)
   with unrestricted tool access and explicit SDLC gate bypass.
 
-`/pr-analyze` reads `~/Mon Drive/Obsidian` when access is available and asks for confirmation before writing notes.
-Copilot requires its own authorization for vault access; OpenCode currently denies vault writes.
+`/pr-analyze` accesses the vault through the `obsidian` CLI (requiring Obsidian to be running, with no filesystem
+fallback) and asks for confirmation before writing `ENRICH` or `CREATE` updates. Both OpenCode (`obsidian *` shell
+permissions) and Copilot require user confirmation before mutating vault notes.

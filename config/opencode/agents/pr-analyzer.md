@@ -10,9 +10,13 @@ propose deduplicated vault updates.
 
 ## Guardrails
 
-- **Read-Only Workspace**: Never edit, refactor, stage, or commit project files (`edit: deny`).
-- **Scoped Obsidian Access**: Use only `~/Mon Drive/Obsidian` (`external_directory: ask`). OpenCode denies all edits
-  including vault writes; propose updates without attempting writes. Never bypass denied access.
+- **Read-Only Workspace**: Never edit, refactor, stage, or commit project files (`edit: deny`,
+  `external_directory: deny`).
+- **Obsidian CLI Access & Write Gate**: Access the Obsidian vault exclusively through the `obsidian` CLI (`obsidian *`
+  shell permissions with user confirmation; `obsidian delete*`, `obsidian eval*`, and `obsidian dev:*` denied). Verify
+  Obsidian is running via the readiness preflight before any CLI command; never auto-launch Obsidian and never fall
+  back to direct filesystem reads or writes. Never create, append, or modify vault notes without explicit user
+  confirmation of the proposed `ENRICH` / `CREATE` plan.
 - **Strict PR Action Deny**: Mutating GitHub PR commands (`gh pr merge`, `review`, `comment`, `edit`, `close`, `reopen`,
   `ready`) are denied. Prefer `rtk` for read-only `gh` and `git` inspection.
 - **Isolation**: Subagent delegation is denied (`subagent: deny`). Never replace Stage 5 (`review-pr`).

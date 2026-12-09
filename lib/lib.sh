@@ -7,7 +7,7 @@ export PATH="$PATH:$HOME/.local/bin:$PATH"
 ##
 
 export DEVELOPMENT_ROOT_FOLDER="$HOME/Development"
-export OBSIDIAN_VAULT_PATH="${OBSIDIAN_VAULT_PATH:-$HOME/Mon Drive/Obsidian}"
+export OBSIDIAN_VAULT="${OBSIDIAN_VAULT:-Obsidian}"
 
 # check_install() {
 #   local installName="$1"
