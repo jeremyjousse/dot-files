@@ -1,0 +1,3 @@
+[build]
+rustc-wrapper = "sccache"
+build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"

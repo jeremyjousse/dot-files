@@ -31,6 +31,12 @@ Align coding conventions with `rust-best-practices`, `svelte-best-practices`, an
     - `[profile.release]`: `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`.
     - `[profile.dev.package."*"]`: `opt-level = 2` (fast runtime for dependencies without slowing incremental app
       builds).
+- **Worktree-Safe Cargo Caching**:
+  - Never share `CARGO_TARGET_DIR` globally across parallel `.worktrees/*` builds (concurrent invocations block on
+    `.cargo-lock`).
+  - Keep project `.cargo/config.toml` free of user-specific wrapper paths; rely on user-level `~/.cargo/config.toml`
+    with `rustc-wrapper = "sccache"` and `build-dir = "{cargo-cache-home}/build/{workspace-path-hash}"` (Cargo 1.91+)
+    to share compiled Rust artifacts across worktrees without lock contention.
 
 ---
 
@@ -40,6 +46,8 @@ Prevent Cargo lock contention and redundant compilation:
 
 - Do **not** run `cargo check`, `cargo clippy`, and `cargo test` in parallel (`clippy` already type-checks; `test:rust`
   waits for `lint:rust`).
+- Do **not** set a shared `CARGO_TARGET_DIR` across parallel worktrees; rely on user-level `sccache` and
+  `build.build-dir` instead.
 - For single-package Tauri repos (`Cargo.toml` under `src-tauri/` rather than workspace root), pass
   `--manifest-path src-tauri/Cargo.toml` (or set `dir = "src-tauri"`).
 - Derive `<AppName>` strictly from `tauri.conf.json` (`productName`), never hardcoded.

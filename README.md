@@ -25,12 +25,12 @@ Run `make update` to update Homebrew formulae without upgrading GUI applications
 
 Each key folder contains a dedicated `README.md` documenting its configuration and usage:
 
-- **[`ai/`](ai/README.md)**: Gemini CLI prompt commands.
 - **[`config/`](config/)**: Tool and application configurations linked or synced into `$HOME`:
   - **[`agents/`](config/agents/README.md)**: Centralized AI skills and universal instructions shared across OpenCode,
     Pi, and GitHub Copilot CLI.
   - **[`alacritty/`](config/alacritty/README.md)**: Fast GPU-accelerated terminal emulator configuration.
-  - **[`gemini/`](config/gemini/README.md)**: Google Gemini Code Assist and CLI settings.
+  - **[`cargo/`](config/cargo/README.md)**: Global Cargo configuration (`sccache` wrapper and per-workspace
+    `build-dir`).
   - **[`gh-dash/`](config/gh-dash/README.md)**: GitHub CLI terminal dashboard for PRs and issues.
   - **[`ghostty/`](config/ghostty/README.md)**: Ghostty terminal emulator configuration.
   - **[`git/`](config/git/README.md)**: Git configuration, aliases, and Delta syntax-highlighting pager.
