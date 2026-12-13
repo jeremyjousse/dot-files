@@ -1,3 +1,10 @@
+# [0.57.0](https://github.com/jeremyjousse/dot-files/compare/v0.56.0...v0.57.0) (2026-12-13)
+
+
+### Features
+
+* **opencode:** unify frontend skills and wire local Svelte MCP ([0e8c721](https://github.com/jeremyjousse/dot-files/commit/0e8c72150b8ee931db51352fe8c3bb6016265f0e)), closes [#109](https://github.com/jeremyjousse/dot-files/issues/109)
+
 # [0.56.0](https://github.com/jeremyjousse/dot-files/compare/v0.55.0...v0.56.0) (2026-12-13)
 
 
