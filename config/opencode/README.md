@@ -23,6 +23,9 @@ centralized AI hub in [`config/agents/`](../agents/README.md).
 
 - **CodeBurn (`codeburn mcp`)**: Exposes local AI coding token spend and savings opportunities to OpenCode agents
   through `get_usage` and `get_savings` tools. Pseudonymizes project names by default and queries local session logs.
+- **Svelte (`@sveltejs/mcp`)**: Official local stdio Svelte 5 / SvelteKit 2 MCP server launched via `mise`-managed LTS
+  `npx`, providing live documentation lookup (`list-sections`, `get-documentation`) and static code analysis
+  (`svelte-autofixer`).
 
 ## Standalone Agent (`yolo`)
 
