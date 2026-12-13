@@ -1,3 +1,10 @@
+# [0.56.0](https://github.com/jeremyjousse/dot-files/compare/v0.55.0...v0.56.0) (2026-12-13)
+
+
+### Features
+
+* **opencode:** upgrade rust-best-practices and rust-senior-review skills ([bee8ac5](https://github.com/jeremyjousse/dot-files/commit/bee8ac5e359054b1845fc0780eed39102249b326)), closes [#107](https://github.com/jeremyjousse/dot-files/issues/107)
+
 # [0.55.0](https://github.com/jeremyjousse/dot-files/compare/v0.54.0...v0.55.0) (2026-12-13)
 
 
