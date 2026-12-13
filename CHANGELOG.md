@@ -1,3 +1,11 @@
+# [0.55.0](https://github.com/jeremyjousse/dot-files/compare/v0.54.0...v0.55.0) (2026-12-13)
+
+
+### Features
+
+* **bootstrap:** gate personal launchd sync jobs via DOTFILES_PROFILE ([29d73fc](https://github.com/jeremyjousse/dot-files/commit/29d73fc8aa2307263f8795b56c4ac15cae405ba6))
+* **scripts:** schedule Obsidian iCloud and Owntone rsync backups via launchd ([9ee404e](https://github.com/jeremyjousse/dot-files/commit/9ee404ecb22f2ebd90a93e35e04852131b2911fc))
+
 # [0.54.0](https://github.com/jeremyjousse/dot-files/compare/v0.53.0...v0.54.0) (2026-12-09)
 
 
