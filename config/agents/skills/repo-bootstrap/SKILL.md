@@ -123,6 +123,8 @@ CI) and exposes the standard tasks expected by SDLC verification (`rtk mise run 
 - `lint` (including `lint:md` running `rumdl check .`), `format` (including `format:md` running `rumdl fmt .`),
   `format:check` (including `format:md:check` running `rumdl fmt --check .`), `check` (`alias = "typecheck"`), `test`,
   `build`.
+- **Naming convention (`<task>:<variant>`)**: Always put the action first and the target/variant second (`lint:web`,
+  `test:rust`, `build:ios`, `dev:desktop`, `format:web:check`—never `<variant>:<task>` like `desktop:dev`).
 - Keep any existing project-specific tasks (e.g., `sqlx_prepare`, `migrate:*`, `dev:*`) intact.
 
 ### 3. Systematic Oxc Migration (`svelte-static`, `tauri-svelte`)

@@ -3,7 +3,7 @@
 Target stack: **Svelte 5** + **SvelteKit 2** (`@sveltejs/adapter-static`) + **Tailwind CSS 4** +
 **TypeScript (strict)** + **Vitest** (+ optional Playwright).
 
-Align coding conventions with `svelte-best-practices`, `tailwind-best-practices`, and `typescript-best-practices`.
+Align coding conventions with `frontend-best-practices`.
 
 ---
 

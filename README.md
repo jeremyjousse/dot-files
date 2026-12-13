@@ -110,6 +110,9 @@ This environment includes tooling and configurations for local AI coding assista
   - OpenCode MCP server: configured in `config/opencode/opencode.jsonc` (`codeburn mcp`) providing `get_usage`
     and `get_savings` tools for agent queries.
   - Package: installed via Homebrew (`install/Brewfile`).
+- **[Svelte MCP (`@sveltejs/mcp`)](https://svelte.dev/docs/ai/mcp)**: Official local stdio MCP server configured in
+  `config/opencode/opencode.jsonc` providing live Svelte 5 / SvelteKit 2 documentation and `svelte-autofixer` static
+  analysis.
 - **[rtk](https://www.rtk-ai.app/)**: CLI proxy reducing LLM token consumption for shell commands.
 
 ## Quality Checks

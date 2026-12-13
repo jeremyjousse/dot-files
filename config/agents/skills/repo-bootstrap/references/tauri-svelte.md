@@ -3,7 +3,7 @@
 Target stack: **Tauri v2** (Rust backend workspace or `src-tauri`) + **Svelte 5 / SvelteKit** (`ssr = false`,
 `@sveltejs/adapter-static`) + **TypeScript (strict)** + **pnpm**.
 
-Align coding conventions with `rust-best-practices`, `svelte-best-practices`, and `typescript-best-practices`.
+Align coding conventions with `rust-best-practices` and `frontend-best-practices`.
 
 ---
 
@@ -142,7 +142,7 @@ run = "pnpm test"
 description = "Run Rust and frontend test suites"
 depends = ["test:rust", "test:web"]
 
-[tasks."desktop:dev"]
+[tasks."dev:desktop"]
 description = "Launch Tauri desktop app in development mode"
 run = "pnpm tauri dev"
 

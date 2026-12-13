@@ -14,6 +14,14 @@
 					"exec \"$HOME/.local/share/mise/installs/node/lts/bin/node\" \"$(command -v codeburn)\" mcp",
 				],
 			},
+			"svelte": {
+				"type": "local",
+				"command": [
+					"sh",
+					"-c",
+					"PATH=\"$HOME/.local/share/mise/installs/node/lts/bin:$PATH\" exec \"$HOME/.local/share/mise/installs/node/lts/bin/npx\" -y @sveltejs/mcp",
+				],
+			},
 		},
 	},
 	"provider": {
