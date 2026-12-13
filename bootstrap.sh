@@ -19,6 +19,11 @@ done
 
 source lib/lib.sh
 
+if [[ -f "$PWD/.env" ]]; then
+	# shellcheck source=/dev/null
+	source "$PWD/.env"
+fi
+
 create_folder "$HOME"/.config
 create_folder "$HOME"/.config/opencode
 create_folder "$HOME"/.pi/agent
@@ -73,6 +78,24 @@ link_config_files "$PWD"/config/worktrunk "$HOME"/.config/worktrunk
 link_config_files "$PWD"/config/zellij "$HOME"/.config/zellij
 
 copy_config_files "$PWD"/config/mise "$HOME"/.config
+
+create_folder "$HOME"/.local/bin
+create_folder "$HOME"/Library/LaunchAgents
+create_folder "$HOME"/Library/Logs
+
+configure_launch_agent_job \
+	"${ENABLE_SYNC_OBSIDIAN_ICLOUD:-}" \
+	"$PWD"/scripts/sync-obsidian-icloud.sh \
+	"$HOME"/.local/bin/sync-obsidian-icloud.sh \
+	"$PWD"/config/launchd/fr.jousse.sync-obsidian-icloud.plist \
+	"$HOME"/Library/LaunchAgents/fr.jousse.sync-obsidian-icloud.plist
+
+configure_launch_agent_job \
+	"${ENABLE_SYNC_MEDIA_OWNTONE:-}" \
+	"$PWD"/scripts/sync-media-owntone.sh \
+	"$HOME"/.local/bin/sync-media-owntone.sh \
+	"$PWD"/config/launchd/fr.jousse.sync-media-owntone.plist \
+	"$HOME"/Library/LaunchAgents/fr.jousse.sync-media-owntone.plist
 
 generate_local_gitconfig "$PWD"/.env "$PWD"/config/git/.gitconfig
 

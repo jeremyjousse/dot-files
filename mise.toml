@@ -11,7 +11,7 @@ run = "pnpm oxlint --no-error-on-unmatched-pattern"
 
 [tasks."lint:sh"]
 description = "Lint shell scripts with shellcheck"
-run = "shellcheck bootstrap.sh reset.sh doctor.sh rsynch.sh lib/*.sh macOs-defaults/bootstrap.sh"
+run = "shellcheck bootstrap.sh reset.sh doctor.sh scripts/*.sh lib/*.sh macOs-defaults/bootstrap.sh"
 
 [tasks."lint:md"]
 description = "Lint Markdown files with rumdl"
@@ -24,7 +24,7 @@ run = "pnpm oxfmt"
 
 [tasks."format:sh"]
 description = "Format shell scripts with shfmt"
-run = "shfmt -w bootstrap.sh reset.sh doctor.sh rsynch.sh lib/*.sh macOs-defaults/bootstrap.sh"
+run = "shfmt -w bootstrap.sh reset.sh doctor.sh scripts/*.sh lib/*.sh macOs-defaults/bootstrap.sh"
 
 [tasks."format:md"]
 description = "Format Markdown files with rumdl"
@@ -37,7 +37,7 @@ run = "pnpm oxfmt --check"
 
 [tasks."format:sh:check"]
 description = "Check shell script formatting with shfmt"
-run = "shfmt -d bootstrap.sh reset.sh doctor.sh rsynch.sh lib/*.sh macOs-defaults/bootstrap.sh"
+run = "shfmt -d bootstrap.sh reset.sh doctor.sh scripts/*.sh lib/*.sh macOs-defaults/bootstrap.sh"
 
 [tasks."format:md:check"]
 description = "Check Markdown formatting with rumdl"

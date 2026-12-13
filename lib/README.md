@@ -22,6 +22,10 @@ to configure and provision a macOS workstation idempotently.
     dynamically from a local `.env` file.
   - `check_install_vscode_extensions`: Batch verification and installation of Visual Studio Code extensions.
   - `clone_github_repo`: Clones target GitHub repositories via GitHub CLI (`gh`).
+  - `register_launch_agent`: Idempotently bootstraps or reloads macOS `launchd` user agents (`gui/<uid>`).
+  - `unregister_launch_agent`: Idempotently boots out and unlinks macOS `launchd` user agents.
+  - `is_personal_job_enabled` / `configure_launch_agent_job`: Gates LaunchAgent linking and registration using
+    `DOTFILES_PROFILE` and optional `ENABLE_SYNC_*` overrides.
   - Terminal formatting helpers (`info`, `warning`, `error`).
 - **`install.sh`**: Installs base tool dependencies:
   - Homebrew package manager (if absent).
