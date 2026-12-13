@@ -204,6 +204,44 @@ clone_github_repo() {
 	fi
 }
 
+register_launch_agent() {
+	local plist_path="$1"
+
+	if [[ "$(uname -s)" != "Darwin" ]] || ! command -v launchctl >/dev/null 2>&1; then
+		warning "launchctl is unavailable; skipping LaunchAgent registration for ${plist_path}"
+		return 0
+	fi
+
+	if [[ ! -e "$plist_path" ]]; then
+		error "LaunchAgent plist does not exist: ${plist_path}"
+		return 1
+	fi
+
+	local label
+	label="$(/usr/libexec/PlistBuddy -c 'Print :Label' "$plist_path" 2>/dev/null || basename "$plist_path" .plist)"
+	local domain_target
+	domain_target="gui/$(id -u)"
+
+	if ! launchctl print "$domain_target" >/dev/null 2>&1; then
+		warning "No active GUI launchd domain (${domain_target}); skipping registration for ${label}"
+		return 0
+	fi
+
+	if launchctl print "${domain_target}/${label}" >/dev/null 2>&1; then
+		info "Reloading LaunchAgent ${label}"
+		launchctl bootout "${domain_target}/${label}" >/dev/null 2>&1 || true
+		local attempts=0
+		while launchctl print "${domain_target}/${label}" >/dev/null 2>&1 && ((attempts < 10)); do
+			sleep 0.2
+			((attempts++))
+		done
+	else
+		info "Registering LaunchAgent ${label}"
+	fi
+
+	launchctl bootstrap "$domain_target" "$plist_path"
+}
+
 green_color='\033[0;32m'  # Green
 red_color='\033[0;31m'    # Yellow
 yellow_color='\033[0;33m' # Yellow

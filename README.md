@@ -35,6 +35,7 @@ Each key folder contains a dedicated `README.md` documenting its configuration a
   - **[`ghostty/`](config/ghostty/README.md)**: Ghostty terminal emulator configuration.
   - **[`git/`](config/git/README.md)**: Git configuration, aliases, and Delta syntax-highlighting pager.
   - **[`hammerspoon/`](config/hammerspoon/README.md)**: macOS window management and automation with Hammerspoon.
+  - **[`launchd/`](config/launchd/)**: macOS `launchd` LaunchAgent plists (`fr.jousse.*`) for scheduled sync jobs.
   - **[`mise/`](config/mise/README.md)**: Multi-language runtime version manager (`mise-en-place`).
   - **[`nix-darwin/`](config/nix-darwin/README.md)**: Nix-darwin system configuration.
   - **[`nushell/`](config/nushell/README.md)**: Nushell configuration and scripts.
@@ -49,6 +50,49 @@ Each key folder contains a dedicated `README.md` documenting its configuration a
   `VscodeBrewfile`) for CLI tools, runtimes, casks, and extensions.
 - **[`lib/`](lib/README.md)**: Shell automation libraries, symlink helpers, and dependency installers.
 - **[`macOs-defaults/`](macOs-defaults/README.md)**: macOS system preferences and sensible defaults scripts.
+- **[`scripts/`](scripts/)**: Standalone automation and scheduled `rsync` sync scripts linked into `~/.local/bin/`.
+
+## Scheduled Sync & LaunchAgents
+
+`bootstrap.sh` links standalone sync scripts into `~/.local/bin/`, links LaunchAgent plists from `config/launchd/` into
+`~/Library/LaunchAgents/`, and idempotently registers them with `launchctl`:
+
+- **`scripts/sync-obsidian-icloud.sh`** (`fr.jousse.sync-obsidian-icloud.plist`, every 30 minutes): One-way
+  `rsync -a --delete` mirror from the Google Drive Obsidian vault to the iCloud Drive Obsidian folder. Aborts before
+  deleting if the source directory is missing or empty, and excludes `.DS_Store`, `.Trash/`, and by default
+  `.obsidian/`.
+- **`scripts/sync-media-owntone.sh`** (`fr.jousse.sync-media-owntone.plist`, daily at 20:00): One-way `rsync -av --del`
+  backup of Apple Music and Photos Library to `pi@owntone.local`. Checks TCP port 22 reachability first so off-network
+  runs exit cleanly with status `0`.
+
+Logs are written to `~/Library/Logs/fr.jousse.<job>.log` (with `/tmp/fr.jousse.<job>.{out,err}.log` as `launchd`
+fallbacks).
+
+### Configurable Environment Variables
+
+Override defaults via environment variables when invoking scripts manually or testing:
+
+- `sync-obsidian-icloud.sh`:
+  - `OBSIDIAN_SOURCE_DIR` (default: `~/Mon Drive/Obsidian`)
+  - `OBSIDIAN_DEST_DIR` (default: `~/Library/Mobile Documents/iCloud~md~obsidian/Documents/Obsidian`)
+  - `OBSIDIAN_EXCLUDE_CONFIG` (default: `true`; set `false` to include `.obsidian/`)
+- `sync-media-owntone.sh`:
+  - `OWNTONE_HOST` (default: `owntone.local`), `OWNTONE_USER` (default: `pi`), `OWNTONE_REMOTE`
+    (default: `pi@owntone.local`)
+  - `OWNTONE_SSH_PORT` (default: `22`), `OWNTONE_CONNECT_TIMEOUT` (default: `3`)
+  - `MUSIC_SOURCE` (default: `~/Music/Music/Media.localized/Music/`), `MUSIC_DEST`
+    (default: `pi@owntone.local:/media/pi/USB/Music/`)
+  - `PHOTOS_SOURCE` (default: `~/Pictures/Photos Library.photoslibrary/`), `PHOTOS_DEST`
+    (default: `pi@owntone.local:/media/pi/USB/Pictures/`)
+
+### macOS Prerequisites
+
+- **Full Disk Access**: Background `launchd` runs accessing `~/Library/Mobile Documents/` or
+  `~/Pictures/Photos Library.photoslibrary/` require granting Full Disk Access to `/usr/bin/rsync` and `/bin/sh` (and
+  your terminal app for manual runs) in **System Settings > Privacy & Security > Full Disk Access**.
+- **Offline Files**: Ensure the Google Drive Obsidian vault folder is marked **Available offline** in Google Drive for
+  Desktop (and Photos uses **Download Originals to this Mac** if iCloud Photos is enabled) so `rsync` reads real local
+  files rather than unhydrated cloud placeholders.
 
 ## AI & Developer Tooling
 

@@ -74,6 +74,17 @@ link_config_files "$PWD"/config/zellij "$HOME"/.config/zellij
 
 copy_config_files "$PWD"/config/mise "$HOME"/.config
 
+create_folder "$HOME"/.local/bin
+link_config_files "$PWD"/scripts/sync-media-owntone.sh "$HOME"/.local/bin/sync-media-owntone.sh
+link_config_files "$PWD"/scripts/sync-obsidian-icloud.sh "$HOME"/.local/bin/sync-obsidian-icloud.sh
+
+create_folder "$HOME"/Library/LaunchAgents
+create_folder "$HOME"/Library/Logs
+link_config_files "$PWD"/config/launchd/fr.jousse.sync-obsidian-icloud.plist "$HOME"/Library/LaunchAgents/fr.jousse.sync-obsidian-icloud.plist
+link_config_files "$PWD"/config/launchd/fr.jousse.sync-media-owntone.plist "$HOME"/Library/LaunchAgents/fr.jousse.sync-media-owntone.plist
+register_launch_agent "$HOME"/Library/LaunchAgents/fr.jousse.sync-obsidian-icloud.plist
+register_launch_agent "$HOME"/Library/LaunchAgents/fr.jousse.sync-media-owntone.plist
+
 generate_local_gitconfig "$PWD"/.env "$PWD"/config/git/.gitconfig
 
 source lib/install.sh "$WITH_GUI"
