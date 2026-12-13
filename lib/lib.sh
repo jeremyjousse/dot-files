@@ -242,6 +242,76 @@ register_launch_agent() {
 	launchctl bootstrap "$domain_target" "$plist_path"
 }
 
+unregister_launch_agent() {
+	local plist_path="$1"
+	local label
+	if [[ -e "$plist_path" ]]; then
+		label="$(/usr/libexec/PlistBuddy -c 'Print :Label' "$plist_path" 2>/dev/null || basename "$plist_path" .plist)"
+	else
+		label="$(basename "$plist_path" .plist)"
+	fi
+
+	if [[ "$(uname -s)" == "Darwin" ]] && command -v launchctl >/dev/null 2>&1; then
+		local domain_target
+		domain_target="gui/$(id -u)"
+		if launchctl print "${domain_target}/${label}" >/dev/null 2>&1; then
+			info "Unregistering LaunchAgent ${label}"
+			launchctl bootout "${domain_target}/${label}" >/dev/null 2>&1 || true
+		fi
+	fi
+
+	if [[ -L "$plist_path" ]]; then
+		info "Unlinking ${plist_path}"
+		unlink "$plist_path"
+	fi
+}
+
+is_personal_job_enabled() {
+	local override
+	override="$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')"
+	local profile
+	profile="$(printf '%s' "${DOTFILES_PROFILE:-personal}" | tr '[:upper:]' '[:lower:]')"
+
+	if [[ -n "$override" ]]; then
+		case "$override" in
+		true | 1 | yes) return 0 ;;
+		false | 0 | no) return 1 ;;
+		*)
+			warning "Invalid sync override '${1}' (expected true or false); falling back to DOTFILES_PROFILE=${profile}"
+			;;
+		esac
+	fi
+
+	case "$profile" in
+	work) return 1 ;;
+	personal | "") return 0 ;;
+	*)
+		warning "Unknown DOTFILES_PROFILE '${DOTFILES_PROFILE}' (expected personal or work); disabling personal sync job"
+		return 1
+		;;
+	esac
+}
+
+configure_launch_agent_job() {
+	local enabled_override="$1"
+	local script_src="$2"
+	local script_dest="$3"
+	local plist_src="$4"
+	local plist_dest="$5"
+
+	if is_personal_job_enabled "$enabled_override"; then
+		link_config_files "$script_src" "$script_dest"
+		link_config_files "$plist_src" "$plist_dest"
+		register_launch_agent "$plist_dest"
+	else
+		unregister_launch_agent "$plist_dest"
+		if [[ -L "$script_dest" ]]; then
+			info "Unlinking ${script_dest}"
+			unlink "$script_dest"
+		fi
+	fi
+}
+
 green_color='\033[0;32m'  # Green
 red_color='\033[0;31m'    # Yellow
 yellow_color='\033[0;33m' # Yellow

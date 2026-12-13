@@ -5,7 +5,8 @@ Bootstrap and manage a macOS developer workstation from scratch.
 ## Quick Start
 
 1. Clone this repository into `~/Development/Personal/dot-files`.
-2. Configure optional environment variables in `.env` (e.g. `GIT_USER_NAME`, `GIT_USER_EMAIL`, `GIT_SIGNING_KEY`).
+2. Configure optional environment variables in `.env` (see `.env.sample`, e.g. `GIT_USER_NAME`, `GIT_USER_EMAIL`,
+   `GIT_SIGNING_KEY`, `DOTFILES_PROFILE`).
 3. Run the default setup:
 
 ```bash
@@ -55,8 +56,13 @@ Each key folder contains a dedicated `README.md` documenting its configuration a
 ## Scheduled Sync & LaunchAgents
 
 `bootstrap.sh` links standalone sync scripts into `~/.local/bin/`, links LaunchAgent plists from `config/launchd/` into
-`~/Library/LaunchAgents/`, and idempotently registers them with `launchctl`:
+`~/Library/LaunchAgents/`, and idempotently registers them with `launchctl` when enabled by `.env`:
 
+- **`.env` profile gating**:
+  - `DOTFILES_PROFILE` (default: `"personal"`): Set `DOTFILES_PROFILE="work"` in `.env` on work machines to skip
+    linking/registering personal sync jobs and automatically `bootout` + unlink any previously registered ones.
+  - `ENABLE_SYNC_OBSIDIAN_ICLOUD` / `ENABLE_SYNC_MEDIA_OWNTONE` (`true` | `false`, optional): Override the
+    `DOTFILES_PROFILE` default per job.
 - **`scripts/sync-obsidian-icloud.sh`** (`fr.jousse.sync-obsidian-icloud.plist`, every 30 minutes): One-way
   `rsync -a --delete` mirror from the Google Drive Obsidian vault to the iCloud Drive Obsidian folder. Aborts before
   deleting if the source directory is missing or empty, and excludes `.DS_Store`, `.Trash/`, and by default
