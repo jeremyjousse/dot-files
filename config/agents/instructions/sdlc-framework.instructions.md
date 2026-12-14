@@ -5,9 +5,13 @@ applyTo: "**"
 # Universal Software Development Life Cycle (SDLC) Framework
 
 This framework defines the mandatory 5-stage SDLC workflow (Stages 1–5) across repositories, preceded by an optional
-Stage 0 discovery step. All AI agents, subagents, skills, and automated workflows MUST strictly follow Stages 1–5 in
-sequential order during development tasks. No shortcuts or skipped mandatory stages are permitted. Discovery (Stage 0)
-and refinement (Stage 1) must never automatically cascade into development.
+Stage 0 discovery step. Unless explicitly exempted below, all AI agents, subagents, skills, and automated workflows MUST
+strictly follow Stages 1–5 in sequential order during development tasks; no shortcuts or skipped mandatory stages are
+permitted, and discovery (Stage 0) and refinement (Stage 1) must never automatically cascade into development.
+
+> **Standalone Bypass Exemption (`yolo`)**: When the user explicitly selects the standalone `yolo` agent
+> (`yolo.agent.md` or `yolo.md`), that agent is completely exempt from Stages 0–5 and all SDLC issue, branch, review,
+> and commit gates. The `yolo` agent's own instructions take full precedence over this document.
 
 ---
 
