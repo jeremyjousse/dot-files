@@ -1,3 +1,10 @@
+## [0.57.1](https://github.com/jeremyjousse/dot-files/compare/v0.57.0...v0.57.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **copilot:** exempt standalone yolo agent from SDLC gates ([c41dceb](https://github.com/jeremyjousse/dot-files/commit/c41dceb9a9b719ec49be83366bcb7051aa9bfb3d)), closes [#111](https://github.com/jeremyjousse/dot-files/issues/111)
+
 # [0.57.0](https://github.com/jeremyjousse/dot-files/compare/v0.56.0...v0.57.0) (2026-12-13)
 
 
