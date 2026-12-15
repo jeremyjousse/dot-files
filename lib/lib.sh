@@ -194,6 +194,59 @@ sync_config_folder() {
 	rsync -a --delete "${source%/}/" "${destination%/}/"
 }
 
+sync_pi_instructions() {
+	local destination="$1"
+	shift
+	local marker="<!-- Managed by dot-files sync_pi_instructions -->"
+
+	create_folder "$(dirname "$destination")"
+
+	if [[ -L "$destination" ]]; then
+		info "Unlinking legacy symlink ${destination}"
+		unlink "$destination"
+	elif [[ -f "$destination" ]] && ! grep -qF "$marker" "$destination"; then
+		warning "${destination} is an unmanaged regular file"
+		info "Backing up ${destination} to ${destination}.back!"
+		mv "$destination" "${destination}.back"
+	fi
+
+	local tmp_file
+	tmp_file="$(mktemp)" || return 1
+	printf '%s\n' "$marker" >"$tmp_file"
+
+	local src
+	for src in "$@"; do
+		if [[ ! -f "$src" ]]; then
+			rm -f "$tmp_file"
+			error "Instruction file ${src} does not exist"
+			return 1
+		fi
+		printf '\n' >>"$tmp_file"
+		awk 'NR==1 && /^---$/ { in_fm=1; next } in_fm && /^---$/ { in_fm=0; next } !in_fm { print }' "$src" >>"$tmp_file"
+	done
+
+	if [[ -f "$destination" ]] && cmp -s "$tmp_file" "$destination"; then
+		rm -f "$tmp_file"
+		return 0
+	fi
+
+	info "Updating ${destination}"
+	mv "$tmp_file" "$destination"
+}
+
+sync_agents() {
+	local repo_root="$1"
+
+	sync_config_folder "${repo_root}/config/agents" "$HOME/.agents" || return 1
+
+	if [[ -d "$HOME/.pi/agent" ]]; then
+		sync_pi_instructions \
+			"$HOME/.pi/agent/AGENTS.md" \
+			"$HOME/.agents/instructions/sdlc-framework.instructions.md" \
+			"$HOME/.agents/instructions/language-skills.instructions.md"
+	fi
+}
+
 clone_github_repo() {
 	local repo_url="$1"
 	local destination="$2"

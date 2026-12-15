@@ -6,7 +6,8 @@ centralized AI hub in [`config/agents/`](../agents/README.md).
 ## Components
 
 - **`opencode.jsonc`**: Core settings, ambient `instructions` (`~/.agents/instructions/sdlc-framework.instructions.md`,
-  `~/.agents/instructions/minimalist-engineering.instructions.md` from the synced `~/.agents/` copy), ordered
+  `~/.agents/instructions/minimalist-engineering.instructions.md`,
+  `~/.agents/instructions/language-skills.instructions.md` from the synced `~/.agents/` copy), ordered
   `permissions`, `agents`, and local `mcp.servers`.
 - **`commands/`**: Minimal slash command wrappers (`~/.config/opencode/commands`) delegating to shared skills in
   `~/.agents/skills/` and routing to capability-tier agents:

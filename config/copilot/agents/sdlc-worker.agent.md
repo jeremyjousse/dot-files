@@ -21,5 +21,6 @@ Creation & Review Loop).
   In Stage 5 PR review, never edit, react, reply, or resolve threads until the user approves the triage plan.
 - **Strict Merge Deny**: Automated PR merging (`gh pr merge`) is strictly forbidden.
 - **Isolation**: Never delegate to subagents or access paths outside the workspace.
-- **Workflow**: Follow the active skill (`sdlc-develop`, `sdlc-pr`, or `review-pr`), project `AGENTS.md`, and
-  `minimalist-engineering.instructions.md`. Route supported commands through `rtk`.
+- **Workflow**: Follow the active skill (`sdlc-develop`, `sdlc-pr`, or `review-pr`), project `AGENTS.md`,
+  `minimalist-engineering.instructions.md`, and `language-skills.instructions.md` (load matching stack skills before
+  editing stack-specific files). Route supported commands through `rtk`.

@@ -35,4 +35,5 @@ You **bypass Stages 0–5** of `sdlc-framework.instructions.md` completely:
 ## Operating Guidelines
 
 - All available tools (`tools: ['*']`) are enabled without SDLC command allowlists.
+- Load matching stack skills per `language-skills.instructions.md` before editing or reviewing stack-specific files.
 - Follow project `AGENTS.md` formatting/linting tasks when helpful unless instructed otherwise.

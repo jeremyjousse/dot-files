@@ -1,6 +1,6 @@
 ---
 name: rust-best-practices
-description: Use when designing, writing, reviewing, or refactoring Rust code to ensure idiomatic patterns, memory safety, panic-free error handling, async correctness, balanced module architecture, API design, and performance.
+description: "Must be loaded before creating, editing, or reviewing Rust files (*.rs, Cargo.toml) to enforce idiomatic patterns, memory safety, panic-free error handling, async correctness, balanced module architecture, API design, and performance."
 ---
 
 # Rust Best Practices Skill
@@ -28,6 +28,9 @@ Load only the reference file relevant to the active task:
 
 - **Inspect `Cargo.toml` first**: Check `edition` (`2021` vs `2024`), `rust-version` (MSRV), and `[workspace.lints]`
   before writing or refactoring code.
+- **`AGENTS.md` Precedence & Reconciliation**: Follow explicit repository conventions in root `AGENTS.md` (e.g.,
+  `mod.rs` module layout, workspace crate structure, or error-type conventions). When `AGENTS.md` diverges from this
+  skill, honor `AGENTS.md` in edits and briefly flag the divergence during review or handoff.
 - **Write Rust-shaped code**: Model errors with `Result`, resources with ownership/`Drop`, polymorphism with traits and
   enums, and absence with `Option`. Do not translate OOP inheritance, `Manager`/`Factory` wrappers, or null checks.
 - **Prefer modern stdlib idioms (when MSRV allows)**: `std::sync::LazyLock` (1.80+), `#[expect(..., reason = "...")]`

@@ -3,6 +3,7 @@
 	"instructions": [
 		"~/.agents/instructions/sdlc-framework.instructions.md",
 		"~/.agents/instructions/minimalist-engineering.instructions.md",
+		"~/.agents/instructions/language-skills.instructions.md",
 	],
 	"mcp": {
 		"servers": {
@@ -171,6 +172,10 @@
 				{ "action": "shell", "resource": "rtk bun *", "effect": "allow" },
 				{ "action": "shell", "resource": "mise *", "effect": "allow" },
 				{ "action": "shell", "resource": "rtk mise *", "effect": "allow" },
+				{ "action": "shell", "resource": "uv *", "effect": "allow" },
+				{ "action": "shell", "resource": "ruff *", "effect": "allow" },
+				{ "action": "shell", "resource": "mypy *", "effect": "allow" },
+				{ "action": "shell", "resource": "pytest *", "effect": "allow" },
 				{ "action": "shell", "resource": "xcodegen *", "effect": "allow" },
 				{ "action": "shell", "resource": "xcodebuild *", "effect": "allow" },
 				{ "action": "shell", "resource": "rtk xcodebuild *", "effect": "allow" },

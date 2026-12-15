@@ -19,5 +19,6 @@ Creation & Review Loop).
 - **Strict Merge Deny**: Automated PR merging (`gh pr merge`) is strictly denied.
 - **Isolation**: Subagent delegation (`subagent: deny`) and external directory access (`external_directory: deny`) are
   denied.
-- **Workflow**: Follow the loaded skill (`sdlc-develop`, `sdlc-pr`, or `review-pr`), project `AGENTS.md`, and
-  `minimalist-engineering.instructions.md`. Route supported commands through `rtk`.
+- **Workflow**: Follow the loaded skill (`sdlc-develop`, `sdlc-pr`, or `review-pr`), project `AGENTS.md`,
+  `minimalist-engineering.instructions.md`, and `language-skills.instructions.md` (load matching stack skills before
+  editing stack-specific files). Route supported commands through `rtk`.
