@@ -10,6 +10,8 @@ Single source of truth for shared AI coding assistant skills and universal opera
     refinement to pull request review.
   - `minimalist-engineering.instructions.md`: Senior minimalist engineering standards (6-step reuse ladder, safety
     floor, `shortcut:` tracking, skipped/deferred disclosure, terse communication, Markdown hygiene).
+  - `language-skills.instructions.md`: Mandatory pre-edit and pre-review skill-loading gate mapping file extensions and
+    manifests to stack/domain skills.
 - **`skills/`**: Domain and workflow skills following the Agent Skills specification (`SKILL.md`), auto-discovered
   natively by OpenCode, Pi, and GitHub Copilot CLI:
   - **SDLC & Review**: `issue-discovery/`, `review-user-story/`, `sdlc-develop/`, `code-review/`, `sdlc-pr/`,
@@ -28,13 +30,13 @@ extensions:
 | Resource | Canonical Hub (`~/.agents/`) | OpenCode (`~/.config/opencode/`) | Pi Coding Agent (`~/.pi/agent/`) | GitHub Copilot CLI (`~/.copilot/`) |
 | --- | --- | --- | --- | --- |
 | **Skills** | `~/.agents/skills/<name>` | Auto-discovered from `~/.agents/skills/` | Auto-discovered (`~/.agents/skills/`) | Auto-discovered (`~/.agents/skills/`) |
-| **Instructions** | `~/.agents/instructions/` | `instructions` in `opencode.jsonc` | `AGENTS.md` + `APPEND_SYSTEM.md` | `~/.copilot/instructions/*.instructions.md` |
+| **Instructions** | `~/.agents/instructions/` | `instructions` in `opencode.jsonc` | `AGENTS.md` (`sdlc-framework` + `language-skills`) + `APPEND_SYSTEM.md` | `~/.copilot/instructions/*.instructions.md` |
 | **Commands / Prompts** | N/A | `~/.config/opencode/commands` (`config/opencode/commands/`) | `~/.pi/agent/prompts` (`config/pi/prompts/`) | Native skills (`/<skill-name>`) |
 | **Agents** | N/A | `~/.config/opencode/agents` (`config/opencode/agents/`) | N/A | `~/.copilot/agents` (`config/copilot/agents/*.agent.md`) |
 
 > **Syncing Updates**: After editing files under `config/agents/`, run `mise run sync:agents` (or `make sync-agents`) to
-> mirror changes into `~/.agents/`. Syncing runs with `--delete` and overwrites or removes unmanaged entries under
-> `~/.agents/`.
+> mirror changes into `~/.agents/` (and refresh `~/.pi/agent/AGENTS.md` when `~/.pi/agent` exists). Syncing runs with
+> `--delete` and overwrites or removes unmanaged entries under `~/.agents/`.
 
 ## Capability-Tier Agents
 

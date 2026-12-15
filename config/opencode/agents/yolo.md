@@ -28,4 +28,5 @@ You explicitly **bypass all SDLC workflow gates** defined in `~/.agents/instruct
 ## Operating Guidelines
 
 - `edit`, `shell`, and `external_directory` permissions are set to `allow` in `opencode.jsonc`.
+- Load matching stack skills per `language-skills.instructions.md` before editing or reviewing stack-specific files.
 - Follow project `AGENTS.md` formatting/linting tasks when helpful unless instructed otherwise.

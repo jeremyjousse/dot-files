@@ -41,7 +41,7 @@ boostrap:
 
 .PHONY: sync-agents
 sync-agents:
-	bash -c 'source "$(DOTFILES_DIR)/lib/lib.sh" && sync_config_folder "$(DOTFILES_DIR)/config/agents" "$(HOME)/.agents"'
+	bash -c 'source "$(DOTFILES_DIR)/lib/lib.sh" && sync_agents "$(DOTFILES_DIR)"'
 
 brew:
 	is-executable brew || curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh | bash

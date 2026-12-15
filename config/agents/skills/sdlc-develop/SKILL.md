@@ -50,6 +50,10 @@ Use this skill when implementing an approved GitHub issue under Stage 2 (Strict 
 
 ## Stage 3: Architectural Integrity & Implementation
 
+0. **Load Stack Skills**:
+   - Before editing files, inspect target file types/manifests and load matching stack skills per
+     `language-skills.instructions.md` (`rust-best-practices`, `frontend-best-practices`, `python-best-practices`,
+     `documentation-best-practices`) unless already loaded.
 1. **Scope Boundaries**:
    - Strictly implement items from `## Tasks & scope`.
    - Strictly honor `## Out of Scope`; avoid scope creep or unrequested refactoring.

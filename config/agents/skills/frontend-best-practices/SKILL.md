@@ -1,6 +1,6 @@
 ---
 name: frontend-best-practices
-description: Use when designing, writing, reviewing, or refactoring Svelte 5, SvelteKit 2, Tailwind CSS v4, TypeScript, or Tauri v2 frontend code to enforce strict type safety, modern ES2024/ES2025 async hygiene, runes reactivity, WCAG 2.2 accessibility, and clean component architecture.
+description: "Must be loaded before creating, editing, or reviewing frontend files (*.svelte, *.ts, *.js, *.css, tauri.conf.json) to enforce strict TypeScript safety, ES2024/ES2025 async hygiene, Svelte 5 runes reactivity, Tailwind CSS v4, WCAG 2.2 accessibility, and Tauri v2 IPC architecture."
 ---
 
 # Frontend Best Practices Skill
@@ -31,6 +31,9 @@ Load only the reference file relevant to the active task:
 
 - **Inspect project config first**: Read `package.json`, `tsconfig.json`, `svelte.config.*`, `.oxlintrc.json`, and the
   main CSS entrypoint (`src/app.css`) before writing or refactoring code.
+- **`AGENTS.md` Precedence & Reconciliation**: Follow explicit repository conventions in root `AGENTS.md` (e.g., Atomic
+  UI component hierarchies, barrel-file conventions, or bespoke state patterns). When `AGENTS.md` diverges from this
+  skill, honor `AGENTS.md` in edits and briefly flag the divergence during review or handoff.
 - **Honor active runtime mode**: Check whether the app runs as **Tauri / SPA (`ssr = false`)**, **static prerendered
   SvelteKit (`prerender = true`)**, or **SSR SvelteKit**, and match the installed schema library (`valibot` default;
   `zod` v4 if already installed) and UI primitives (`bits-ui` / `shadcn-svelte`).

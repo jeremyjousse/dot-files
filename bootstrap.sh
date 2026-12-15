@@ -34,14 +34,13 @@ create_folder "$HOME"/Development/Personal
 link_config_files "$PWD"/config/zsh/.zshrc "$HOME"/.zshrc
 link_config_files "$PWD"/config/zsh "$HOME"/.config/zsh
 
-sync_config_folder "$PWD"/config/agents "$HOME"/.agents
+sync_agents "$PWD"
 
 link_config_files "$PWD"/config/opencode/opencode.jsonc "$HOME"/.config/opencode/opencode.jsonc
 link_config_files "$PWD"/config/opencode/commands "$HOME"/.config/opencode/commands
 link_config_files "$PWD"/config/opencode/agents "$HOME"/.config/opencode/agents
 
 link_config_files "$PWD"/config/pi/prompts "$HOME"/.pi/agent/prompts
-link_config_files "$HOME"/.agents/instructions/sdlc-framework.instructions.md "$HOME"/.pi/agent/AGENTS.md
 link_config_files "$HOME"/.agents/instructions/minimalist-engineering.instructions.md "$HOME"/.pi/agent/APPEND_SYSTEM.md
 
 ## To Remove next release

@@ -62,6 +62,16 @@ linting, formatting, or tests fail:
 
 ## 3. Caller-Aware Code Review
 
+0. **Stack-Specific Review Skills**:
+   - Inspect touched file types in the diff and load matching stack review skills per `language-skills.instructions.md`:
+     - `*.rs` / `Cargo.toml` -> `rust-senior-review` (with `rust-best-practices`)
+     - `*.svelte` / `*.ts` / `*.js` / `*.css` / `tauri.conf.json` -> `frontend-senior-review` (with
+       `frontend-best-practices`)
+     - `*.py` / `pyproject.toml` / `uv.lock` -> `python-best-practices`
+     - Technical `*.md` docs (`README.md`, ADRs, changelogs, guides) -> `documentation-best-practices`
+   - Apply their Pass 1 anti-slop, correctness, security, and accessibility checks within this review's tiered findings
+     (`Must fix`, `Should fix`, `Nice to have`); surface any high-value un-adopted Pass 2 pattern under `Nice to have`
+     (or `Should fix` when preventing concrete defects) while preserving the output schema in Section 4.
 1. **Blast Radius Analysis**:
    - Never review diffs in isolation.
    - Trace callers and callers of callers using `rtk rg` or language symbols.

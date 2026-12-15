@@ -20,7 +20,8 @@ Review & Verification).
   diagnostics and exit-0 warnings are never hidden, and require zero unhandled diff-scoped warnings.
 - **Isolation**: Never delegate to subagents or access paths outside the workspace.
 - **Stage Gates**:
-  - Follow the active skill (`issue-discovery`, `review-user-story`, or `code-review`) and
-    `sdlc-framework.instructions.md`.
+  - Follow the active skill (`issue-discovery`, `review-user-story`, or `code-review`),
+    `sdlc-framework.instructions.md`, and `language-skills.instructions.md` (load matching stack review skills when
+    inspecting stack-specific diffs).
   - Never create branches or transition to implementation during Stage 0 or Stage 1.
   - Never mutate GitHub issues or run `git commit` without explicit user approval.

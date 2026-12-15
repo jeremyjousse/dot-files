@@ -19,8 +19,9 @@ Review & Verification).
 - **Isolation**: Subagent delegation (`subagent: deny`) and external directory access (`external_directory: deny`) are
   denied.
 - **Stage Gates**:
-  - Follow the loaded skill (`issue-discovery`, `review-user-story`, or `code-review`) and
-    `sdlc-framework.instructions.md`.
+  - Follow the loaded skill (`issue-discovery`, `review-user-story`, or `code-review`),
+    `sdlc-framework.instructions.md`, and `language-skills.instructions.md` (load matching stack review skills when
+    inspecting stack-specific diffs).
   - Never create branches or transition to implementation during Stage 0 or Stage 1.
   - Never mutate GitHub issues without explicit user approval.
   - Never run `git commit` without explicit user approval.
