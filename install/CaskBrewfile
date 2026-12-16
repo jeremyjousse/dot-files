@@ -24,6 +24,9 @@ cask "ShayanAbbas1/dbdelve/dbdelve"
 # Visual Studio Code (https://code.visualstudio.com/) a great Integrated Development Environment
 cask "visual-studio-code"
 
+# Winc (https://github.com/DEEIX-AI/Winc) a desktop editor built with Rust and CPUI, our own UI toolkit
+cask "winc"
+
 ###
 # Developer Tools
 ###
