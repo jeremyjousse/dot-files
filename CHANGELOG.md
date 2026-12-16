@@ -1,3 +1,10 @@
+# [0.58.0](https://github.com/jeremyjousse/dot-files/compare/v0.57.1...v0.58.0) (2026-12-16)
+
+
+### Features
+
+* **install:** add winc brew cask ([c9895f1](https://github.com/jeremyjousse/dot-files/commit/c9895f125ed7eec007897a4ca3aeb9250584d3ee))
+
 ## [0.57.1](https://github.com/jeremyjousse/dot-files/compare/v0.57.0...v0.57.1) (2026-12-14)
 
 
