@@ -10,6 +10,7 @@ pnpm = 'latest'
 
 "npm:@github/copilot" = "latest"
 "npm:@earendil-works/pi-coding-agent" = "latest"
+"npm:svelte-language-server" = "latest" 
 "npm:vite-plus" = "latest"
 
 go = 'latest'
