@@ -1,3 +1,10 @@
+# [0.60.0](https://github.com/jeremyjousse/dot-files/compare/v0.59.0...v0.60.0) (2026-12-18)
+
+
+### Features
+
+* **install:** gate MasBrewfile by profile and unify brew bundles ([2895ce8](https://github.com/jeremyjousse/dot-files/commit/2895ce8af80d95464949f15095b64578b27cac1c))
+
 # [0.59.0](https://github.com/jeremyjousse/dot-files/compare/v0.58.0...v0.59.0) (2026-12-18)
 
 
