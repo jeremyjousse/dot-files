@@ -1,12 +1,12 @@
 ---
 name: obsidian-llm-wiki
-description: Use when navigating, updating, or auditing an Obsidian P.A.R.A. vault with a scoped 0 Context index layer, delegating project lifecycle tasks to obsidian-project-management, managing contacts in 2 Areas, or extracting updates from daily notes.
+description: Use when navigating, updating, or auditing an Obsidian P.A.R.A. vault with a scoped 0 Context index layer, delegating project lifecycle tasks to obsidian-project-management, managing contacts in 3 Resources, or extracting updates from daily notes.
 ---
 
 # Obsidian LLM Wiki Skill
 
 Maintain a P.A.R.A.-structured Obsidian vault through a scoped `0 Context 🗂️/` index layer so agents load only relevant
-`Personnel` or `Professionnel` context without scanning the entire vault.
+scope context (`Professionnel`, or `Personnel` when present) without scanning the entire vault.
 
 ---
 
@@ -45,15 +45,15 @@ obsidian vault="$OBSIDIAN_VAULT" vault
   proceeding.
 - **Never Translate Vault Content**: Strictly preserve the vault's configured language and source note language across
   all operations. **NEVER translate** extracted daily-note items, `0 Context 🗂️/` summaries (`Projects.md`,
-  `Contact.md`, `Emails.md`, `Inbox Triage Rules.md`), `1 Projects 💎/` deliverables, or `2 Areas 📚/` profiles into
-  English or any other language.
+  `Contacts.md`, `Emails.md`, `Inbox Triage Rules.md`, `Rocks.md`), `1 Projects 💎/` deliverables, `2 Areas 📚/` notes,
+  or `3 Resources 🖇️/Contacts 📇/` profiles into English or any other language.
 
 ### Mandatory CLI & Harness Rules
 
 - **Vault-Relative Paths & Strict Quoting**: Vault paths contain spaces and emojis (`0 Context 🗂️`, `1 Projects 💎`,
-  `2 Areas 📚`, `Inbox Triage Rules.md`). Pass vault-relative paths without a leading slash (e.g.,
-  `path="0 Context 🗂️/Personnel/Projects.md"`) and double-quote every `vault=`, `path=`, `folder=`, `file=`, `name=`,
-  `content=`, `to=`, and `query=` value.
+  `2 Areas 📚`, `3 Resources 🖇️`, `Contacts 📇`, `Inbox Triage Rules.md`). Pass vault-relative paths without a leading
+  slash (e.g., `path="0 Context 🗂️/Professionnel/Projects.md"`) and double-quote every `vault=`, `path=`, `folder=`,
+  `file=`, `name=`, `content=`, `to=`, and `query=` value.
 - **CLI Command Reference**:
   - List files/folders: `obsidian [vault="$OBSIDIAN_VAULT"] files folder="..."` /
     `obsidian [vault="$OBSIDIAN_VAULT"] folders folder="..."`
@@ -78,20 +78,24 @@ obsidian vault="$OBSIDIAN_VAULT" vault
 ```text
 <Obsidian Vault>/
 ├── 0 Context 🗂️/                 # Mandatory entry point for agents
-│   ├── Personnel/
-│   │   ├── Projects.md           # Active personal projects index + [[wikilinks]]
-│   │   ├── Contact.md            # Lightweight personal contacts + [[wikilinks]]
-│   │   ├── Emails.md             # Important personal email summaries & actions
-│   │   └── Inbox Triage Rules.md # Personal email triage and archiving rules
-│   └── Professionnel/
-│       ├── Projects.md           # Active professional projects index + [[wikilinks]]
-│       ├── Contact.md            # Lightweight work contacts + [[wikilinks]]
-│       ├── Emails.md             # Important work email summaries & actions
-│       └── Inbox Triage Rules.md # Work email triage and archiving rules
+│   ├── Professionnel/            # Active work context scope
+│   │   ├── Projects.md           # Active work projects index + [[wikilinks]]
+│   │   ├── Contacts.md           # Lightweight work contacts + [[wikilinks]]
+│   │   ├── Emails.md             # Important work email summaries & actions
+│   │   ├── Inbox Triage Rules.md # Work email triage and archiving rules
+│   │   ├── Rocks.md              # Annual rocks index and status
+│   │   └── Prep/                 # Meeting and ceremony preparation notes
+│   └── Personnel/                # Optional personal context scope (when present)
+│       ├── Projects.md           # Active personal projects index + [[wikilinks]]
+│       ├── Contacts.md           # Lightweight personal contacts + [[wikilinks]]
+│       ├── Emails.md             # Important personal email summaries & actions
+│       └── Inbox Triage Rules.md # Personal email triage and archiving rules
 ├── 1 Projects 💎/                # Managed via obsidian-project-management
 │   ├── Personnel/<Project>/
 │   └── Professionnel/<Project>/  # Or Professionnel/<Company>/<Project>/ per rules
-├── 2 Areas 📚/                   # Ongoing areas & detailed contact profiles
+├── 2 Areas 📚/                   # Ongoing areas and domain knowledge
+├── 3 Resources 🖇️/               # Reference materials and reusable resources
+│   └── Contacts 📇/              # Detailed contact profiles
 └── 4 Archives/                   # Closed/cancelled projects archived at Stage 5
 ```
 
@@ -101,17 +105,19 @@ obsidian vault="$OBSIDIAN_VAULT" vault
 
 Follow this order on every vault task to minimize token and CLI overhead:
 
-1. **Determine Scope**: Identify whether the request belongs to `Personnel` or `Professionnel`. Load both scopes only
-   when explicitly requested; ask one focused question if scope is ambiguous.
+1. **Determine Scope**: Identify whether the request belongs to `Professionnel` or `Personnel` (when present under
+   `0 Context 🗂️/`). Load both scopes only when explicitly requested; ask one focused question if scope is ambiguous.
 2. **Read `0 Context 🗂️/<Scope>/` First**: Read only the relevant index files via
    `obsidian [vault="$OBSIDIAN_VAULT"] read`:
    - `path="0 Context 🗂️/<Scope>/Projects.md"` for project status, priorities, or active initiatives.
-   - `path="0 Context 🗂️/<Scope>/Contact.md"` for people, roles, or stakeholder lookups.
+   - `path="0 Context 🗂️/<Scope>/Contacts.md"` for people, roles, or stakeholder lookups.
    - `path="0 Context 🗂️/<Scope>/Emails.md"` and `path="0 Context 🗂️/<Scope>/Inbox Triage Rules.md"` for email context
      and triage rules.
-3. **Follow `[[wikilinks]]` Selectively**: Read deep notes in `1 Projects 💎/` or `2 Areas 📚/` via
-   `obsidian [vault="$OBSIDIAN_VAULT"] read file="<Note Name>"` (or `path="..."`) only when referenced by relevant
-   `[[wikilinks]]` or needed for the active task.
+   - `path="0 Context 🗂️/<Scope>/Rocks.md"` and relevant notes in `0 Context 🗂️/<Scope>/Prep/` for annual rocks and
+     meeting/ceremony prep context (when present).
+3. **Follow `[[wikilinks]]` Selectively**: Read deep notes in `1 Projects 💎/`, `2 Areas 📚/`, or
+   `3 Resources 🖇️/Contacts 📇/` via `obsidian [vault="$OBSIDIAN_VAULT"] read file="<Note Name>"` (or `path="..."`) only
+   when referenced by relevant `[[wikilinks]]` or needed for the active task.
 4. **No Full-Vault Scans**: Never run unscoped `obsidian files` or `obsidian search` across the entire vault when the
    scoped `0 Context 🗂️/<Scope>/` index locates the target notes.
 
@@ -147,21 +153,22 @@ Delegate all project structure, methodology, deliverables, and inside-folder fil
      vault-configured prefix on `4 Archives`) so Obsidian updates `[[wikilinks]]` natively, then verify zero broken
      links remain via `obsidian [vault="$OBSIDIAN_VAULT"] unresolved verbose`.
 
-### Workflow 2: Contact & Area Management
+### Workflow 2: Contact & Resource Management
 
-Keep `Contact.md` lightweight while storing rich context in `2 Areas 📚/`, strictly preserving the vault's resolved
-language from `rules/` without translating profiles or summaries:
+Keep `Contacts.md` lightweight while storing rich contact profiles in `3 Resources 🖇️/Contacts 📇/` (and ongoing domain
+notes in `2 Areas 📚/`), strictly preserving the vault's resolved language from `rules/` without translating profiles
+or summaries:
 
-1. Read `0 Context 🗂️/<Scope>/Contact.md` via `obsidian [vault="$OBSIDIAN_VAULT"] read` first to check for existing
+1. Read `0 Context 🗂️/<Scope>/Contacts.md` via `obsidian [vault="$OBSIDIAN_VAULT"] read` first to check for existing
    entries.
-2. List immediate subfolders inside `2 Areas 📚` via `obsidian [vault="$OBSIDIAN_VAULT"] folders folder="2 Areas 📚"`
-   (not a full vault scan) to match existing placement for detailed contact profiles (e.g.,
-   `2 Areas 📚/<Scope>/Contacts/` or `2 Areas 📚/Contacts/`).
-3. Create or update the detailed profile note in `2 Areas 📚/` via `obsidian [vault="$OBSIDIAN_VAULT"] create` or
-   `append` in the resolved vault language (role, team/organization, key context, decisions, and `[[wikilinks]]` to
-   related projects).
-4. Add or update the concise 1-line entry in `0 Context 🗂️/<Scope>/Contact.md` via `obsidian` CLI linking to the profile
-   via `[[wikilink]]` without duplicating full profile prose or translating existing entries.
+2. List existing contact profiles or subfolders inside `3 Resources 🖇️/Contacts 📇` via
+   `obsidian [vault="$OBSIDIAN_VAULT"] files folder="3 Resources 🖇️/Contacts 📇"` (not a full vault scan) to match
+   existing naming and placement.
+3. Create or update the detailed profile note in `3 Resources 🖇️/Contacts 📇/` via
+   `obsidian [vault="$OBSIDIAN_VAULT"] create` or `append` in the resolved vault language (role, team/organization, key
+   context, decisions, and `[[wikilinks]]` to related projects or `2 Areas 📚/` notes).
+4. Add or update the concise 1-line entry in `0 Context 🗂️/<Scope>/Contacts.md` via `obsidian` CLI linking to the
+   profile via `[[wikilink]]` without duplicating full profile prose or translating existing entries.
 
 ### Workflow 3: Daily Notes Extraction (`obsidian-daily-notes` Interoperability)
 
@@ -171,18 +178,19 @@ Extract durable knowledge from daily notes without modifying the `obsidian-daily
 1. Confirm `rules/README.md` and relevant `rules/` files have been read via CLI (emit a warning and ask confirmation if
    `rules/` is inaccessible), then read the targeted daily note(s) via `obsidian [vault="$OBSIDIAN_VAULT"] daily:read`
    (for today) or `obsidian [vault="$OBSIDIAN_VAULT"] read path="..."` / `file="YYYY-MM-DD"`.
-2. Extract only durable items matching the target scope (`Personnel` or `Professionnel`), keeping every summary,
-   decision, action, contact note, and `[[wikilink]]` in the source note's / vault's resolved language:
+2. Extract only durable items matching the target scope (`Professionnel`, or `Personnel` when present), keeping every
+   summary, decision, action, contact note, and `[[wikilink]]` in the source note's / vault's resolved language:
    - **Project decisions, milestones, and actions**: Delegate updates to `obsidian-project-management` for the target
      folder in `1 Projects 💎/`, then refresh `0 Context 🗂️/<Scope>/Projects.md` via CLI.
-   - **New or updated contacts**: Update `0 Context 🗂️/<Scope>/Contact.md` and the linked profile in `2 Areas 📚/` via
-     CLI.
+   - **New or updated contacts**: Update `0 Context 🗂️/<Scope>/Contacts.md` and the linked profile in
+     `3 Resources 🖇️/Contacts 📇/` via CLI.
    - **Email follow-ups or triage patterns**: Update `0 Context 🗂️/<Scope>/Emails.md` or
      `0 Context 🗂️/<Scope>/Inbox Triage Rules.md` via CLI when relevant.
 
 ### Workflow 4: Bidirectional Consistency & Wiki Hygiene
 
-Audit alignment between `0 Context 🗂️/<Scope>/`, `1 Projects 💎/<Scope>/`, and `2 Areas 📚/`:
+Audit alignment between `0 Context 🗂️/<Scope>/`, `1 Projects 💎/<Scope>/`, `2 Areas 📚/`, and
+`3 Resources 🖇️/Contacts 📇/`:
 
 1. **Projects Index Sync**:
    - List immediate project directories via `obsidian [vault="$OBSIDIAN_VAULT"] folders folder="1 Projects 💎/<Scope>"`
@@ -193,8 +201,9 @@ Audit alignment between `0 Context 🗂️/<Scope>/`, `1 Projects 💎/<Scope>/`
    - Flag mismatches between `Projects.md` summaries (`stage`, `status`) and each project's Pivot Note frontmatter
      (`obsidian [vault="$OBSIDIAN_VAULT"] properties path="..." format=yaml`).
 2. **`[[wikilink]]` Validation**:
-   - Verify `[[wikilinks]]` in `Projects.md`, `Contact.md`, and `Emails.md` resolve to existing files in
-     `1 Projects 💎/`, `2 Areas 📚/`, or `4 Archives/` using `obsidian [vault="$OBSIDIAN_VAULT"] links path="..."` and
+   - Verify `[[wikilinks]]` in `Projects.md`, `Contacts.md`, `Emails.md`, and `Rocks.md` (when present) resolve to
+     existing files in `1 Projects 💎/`, `2 Areas 📚/`, `3 Resources 🖇️/`, or `4 Archives/` using
+     `obsidian [vault="$OBSIDIAN_VAULT"] links path="..."` and
      `obsidian [vault="$OBSIDIAN_VAULT"] unresolved verbose format=json`.
 3. **Report & Repair Safely**:
    - Present discrepancies in a concise table (`Item | Issue | Proposed Fix`) and ask confirmation before moving files
