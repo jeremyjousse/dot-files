@@ -1,3 +1,10 @@
+# [0.61.0](https://github.com/jeremyjousse/dot-files/compare/v0.60.0...v0.61.0) (2026-12-18)
+
+
+### Features
+
+* **zed:** add Zed user configuration and bootstrap link ([e33651f](https://github.com/jeremyjousse/dot-files/commit/e33651f8fbf732225f23add2df7a7d90e46883ba)), closes [#117](https://github.com/jeremyjousse/dot-files/issues/117)
+
 # [0.60.0](https://github.com/jeremyjousse/dot-files/compare/v0.59.0...v0.60.0) (2026-12-18)
 
 
