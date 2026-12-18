@@ -71,6 +71,7 @@ create_folder "$HOME/Library/Application Support/Code/User"
 link_config_files "$PWD"/config/vscode/settings.json "$HOME"/Library/Application\ Support/Code/User/settings.json
 link_config_files "$PWD"/config/worktrunk "$HOME"/.config/worktrunk
 link_config_files "$PWD"/config/zellij "$HOME"/.config/zellij
+link_config_files "$PWD"/config/zed "$HOME"/.config/zed
 
 copy_config_files "$PWD"/config/mise "$HOME"/.config
 

@@ -47,6 +47,7 @@ Each key folder contains a dedicated `README.md` documenting its configuration a
     server configuration.
   - **[`starship/`](config/starship/README.md)**: Starship cross-shell prompt configuration.
   - **[`vscode/`](config/vscode/README.md)**: Visual Studio Code settings, extensions, and snippets.
+  - **[`zed/`](config/zed/README.md)**: Zed editor settings.
   - **[`zellij/`](config/zellij/README.md)**: Terminal workspace and multiplexer configuration.
   - **[`zsh/`](config/zsh/README.md)**: Zsh configuration, Oh My Zsh plugins, and custom aliases.
 - **[`install/`](install/README.md)**: Homebrew bundle manifests (`Brewfile`, `CaskBrewfile`, `MasBrewfile`,

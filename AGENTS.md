@@ -17,7 +17,7 @@ Key responsibilities:
   and GitHub Copilot CLI), alongside harness-specific configurations in `config/opencode/`, `config/pi/`, and
   `config/copilot/`.
 - **Tool Configurations**: Houses dotfiles and configuration directories for daily developer tools (`zsh`, `git`,
-  `nvim`, `ghostty`, `alacritty`, `zellij`, `starship`, `nushell`, `hammerspoon`, `vscode`, `launchd`).
+  `nvim`, `ghostty`, `alacritty`, `zellij`, `starship`, `nushell`, `hammerspoon`, `vscode`, `zed`, `launchd`).
 - **Provisioning & Automation**: Provides reproducible bootstrapping, scheduled sync scripts (`bootstrap.sh`,
   `scripts/*.sh`, `lib/*.sh`, `Makefile`), and package manifests (`install/*Brewfile`).
 
