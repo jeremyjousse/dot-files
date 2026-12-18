@@ -1,3 +1,10 @@
+# [0.59.0](https://github.com/jeremyjousse/dot-files/compare/v0.58.0...v0.59.0) (2026-12-18)
+
+
+### Features
+
+* **mise:** :sparkles: add svelte language server ([b118b14](https://github.com/jeremyjousse/dot-files/commit/b118b144797552f20e5f75988dfca5e182ca7d27))
+
 # [0.58.0](https://github.com/jeremyjousse/dot-files/compare/v0.57.1...v0.58.0) (2026-12-16)
 
 
