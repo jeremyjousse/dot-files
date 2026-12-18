@@ -28,14 +28,14 @@ to configure and provision a macOS workstation idempotently.
   - `clone_github_repo`: Clones target GitHub repositories via GitHub CLI (`gh`).
   - `register_launch_agent`: Idempotently bootstraps or reloads macOS `launchd` user agents (`gui/<uid>`).
   - `unregister_launch_agent`: Idempotently boots out and unlinks macOS `launchd` user agents.
-  - `is_personal_job_enabled` / `configure_launch_agent_job`: Gates LaunchAgent linking and registration using
-    `DOTFILES_PROFILE` and optional `ENABLE_SYNC_*` overrides.
+  - `is_personal_job_enabled` / `configure_launch_agent_job`: Gates personal features (`MasBrewfile` and LaunchAgents)
+    using `DOTFILES_PROFILE` and optional `ENABLE_*` overrides.
   - Terminal formatting helpers (`info`, `warning`, `error`).
 - **`install.sh`**: Installs base tool dependencies:
   - Homebrew package manager (if absent).
   - Oh My Zsh and community plugins (`zsh-autosuggestions`, `zsh-syntax-highlighting`, `zsh-defer`).
-  - Packages defined in `install/Brewfile` and `install/VscodeBrewfile`; Cask and Mac App Store bundles are installed
-    only when bootstrap is run with `--with-gui`.
+  - Packages defined in `install/Brewfile`, `install/CaskBrewfile`, `install/VscodeBrewfile`, and optional
+    `install/ProfessionalBrewfile`. `MasBrewfile` requires `DOTFILES_PROFILE="personal"` or `ENABLE_MAS_BREWFILE=true`.
   - Python tools managed via `uv tool` (e.g. `pynglish`).
   - OpenCode agent plugins via `rtk init`.
 - **`prepare.sh`**: Initial macOS preparation tasks (e.g. accepting Xcode license agreement).

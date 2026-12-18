@@ -49,10 +49,14 @@ fi
 ###
 
 brew bundle --file="$PWD/install/Brewfile"
-if [ "${1:-false}" = true ]; then
-	brew bundle --file="$PWD/install/CaskBrewfile"
+
+brew bundle --file="$PWD/install/CaskBrewfile"
+if is_personal_job_enabled "${ENABLE_MAS_BREWFILE:-}"; then
 	brew bundle --file="$PWD/install/MasBrewfile"
+else
+	info "Skipping MasBrewfile (DOTFILES_PROFILE=${DOTFILES_PROFILE:-personal})"
 fi
+
 brew bundle --file="$PWD/install/VscodeBrewfile"
 [ -f "$PWD/install/ProfessionalBrewfile" ] && brew bundle --file="$PWD/install/ProfessionalBrewfile"
 

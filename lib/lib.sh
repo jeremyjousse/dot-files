@@ -9,32 +9,6 @@ export PATH="$PATH:$HOME/.local/bin:$PATH"
 export DEVELOPMENT_ROOT_FOLDER="$HOME/Development"
 export OBSIDIAN_VAULT="${OBSIDIAN_VAULT:-Obsidian}"
 
-# check_install() {
-#   local installName="$1"
-#   if [ $# -eq 2 ]; then
-#     local software="$2"
-#   else
-#     local software="$1"
-#   fi
-
-#   if [[ ! $(which "$software") > /dev/null ]]; then
-#     info "Installing $installName using brew"
-#     brew install "$installName"
-#   fi
-# }
-
-# check_install_cask() {
-#   if [[ ! $# -eq 2 ]]; then
-#     error "check_install_cask require two arguments"
-#     return 1
-#   fi
-
-#   if [[ ! -d /Applications/"$2" ]]; then
-#     info "Installing $1 using brew (cask)"
-#     brew install --cask "$1"
-#   fi
-# }
-
 check_install_vscode_extensions() {
 	local vscodeToInstallExtensions=("$@")
 
@@ -330,7 +304,7 @@ is_personal_job_enabled() {
 		true | 1 | yes) return 0 ;;
 		false | 0 | no) return 1 ;;
 		*)
-			warning "Invalid sync override '${1}' (expected true or false); falling back to DOTFILES_PROFILE=${profile}"
+			warning "Invalid override '${1}' (expected true or false); falling back to DOTFILES_PROFILE=${profile}"
 			;;
 		esac
 	fi
@@ -339,7 +313,7 @@ is_personal_job_enabled() {
 	work) return 1 ;;
 	personal | "") return 0 ;;
 	*)
-		warning "Unknown DOTFILES_PROFILE '${DOTFILES_PROFILE}' (expected personal or work); disabling personal sync job"
+		warning "Unknown DOTFILES_PROFILE '${DOTFILES_PROFILE}' (expected personal or work); disabling personal feature"
 		return 1
 		;;
 	esac

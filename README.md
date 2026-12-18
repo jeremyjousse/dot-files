@@ -13,11 +13,13 @@ Bootstrap and manage a macOS developer workstation from scratch.
 make
 ```
 
-This installs the Homebrew and VS Code packages, then runs `bootstrap.sh` to install the configuration. To also install
-Homebrew Casks and Mac App Store apps, run:
+This runs `bootstrap.sh` to link configurations and install packages from `Brewfile`, `CaskBrewfile`,
+`VscodeBrewfile`, optional `ProfessionalBrewfile`, and `MasBrewfile` (skipped when `DOTFILES_PROFILE="work"`).
+
+To install or sync package bundles without running full configuration linking, run:
 
 ```bash
-make brew-gui-packages
+make brew-packages
 ```
 
 Run `make update` to update Homebrew formulae without upgrading GUI applications.
@@ -60,9 +62,9 @@ Each key folder contains a dedicated `README.md` documenting its configuration a
 
 - **`.env` profile gating**:
   - `DOTFILES_PROFILE` (default: `"personal"`): Set `DOTFILES_PROFILE="work"` in `.env` on work machines to skip
-    linking/registering personal sync jobs and automatically `bootout` + unlink any previously registered ones.
-  - `ENABLE_SYNC_OBSIDIAN_ICLOUD` / `ENABLE_SYNC_MEDIA_OWNTONE` (`true` | `false`, optional): Override the
-    `DOTFILES_PROFILE` default per job.
+    `MasBrewfile` and personal sync jobs. Existing personal LaunchAgents are booted out and unlinked automatically.
+  - `ENABLE_MAS_BREWFILE`, `ENABLE_SYNC_OBSIDIAN_ICLOUD`, and `ENABLE_SYNC_MEDIA_OWNTONE` (`true` | `false`, optional):
+    Override the `DOTFILES_PROFILE` default per feature.
 - **`scripts/sync-obsidian-icloud.sh`** (`fr.jousse.sync-obsidian-icloud.plist`, every 30 minutes): One-way
   `rsync -a --delete` mirror from the Google Drive Obsidian vault to the iCloud Drive Obsidian folder. Aborts before
   deleting if the source directory is missing or empty, and excludes `.DS_Store`, `.Trash/`, and by default

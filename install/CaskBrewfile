@@ -47,6 +47,10 @@ cask "gcloud-cli"
 # Google Drive (https://www.google.com/drive/) Google's cloud storage service
 cask "google-drive"
 
+
+# Google Gemini (https://gemini.google/) native desktop AI assistant from Google
+cask "google-gemini"
+
 # Obsidian (https://obsidian.md/) free and flexible app for your private thoughts
 cask "obsidian"
 

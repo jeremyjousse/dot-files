@@ -1,13 +1,9 @@
 #!/bin/bash
 
-WITH_GUI=false
 for argument in "$@"; do
 	case "$argument" in
-	--with-gui)
-		WITH_GUI=true
-		;;
 	-h | --help)
-		printf 'Usage: %s [--with-gui]\n' "$0"
+		printf 'Usage: %s\n' "$0"
 		exit 0
 		;;
 	*)
@@ -98,7 +94,7 @@ configure_launch_agent_job \
 
 generate_local_gitconfig "$PWD"/.env "$PWD"/config/git/.gitconfig
 
-source lib/install.sh "$WITH_GUI"
+source lib/install.sh
 source lib/git_repositories.sh
 
 source lib/update.sh

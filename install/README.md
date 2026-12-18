@@ -25,17 +25,17 @@ fonts, and Visual Studio Code extensions needed for a complete developer environ
   - **System, Security & Networking**: System tools and network utilities (`dockutil`, `gnupg`, `mas`, `wrk`).
   - **Libraries & Compilers**: Shared libraries and build tools (`ffmpeg`, `graphviz`, `pkg-config`).
 - **`CaskBrewfile`**: GUI applications, tools, and fonts managed via Homebrew Cask:
-  - **Browsers**: Developer and primary web browsers (`firefox@developer-edition`, `google-chrome`).
-  - **Terminals**: Terminal emulators and multiplexers (`cmux`, `ghostty`).
-  - **Development & IDEs**: IDEs and toolbox managers (`jetbrains-toolbox`, `visual-studio-code`).
-  - **Developer Tools**: API clients, dev utilities, cloud tools, container GUIs (`bruno`, `devtoys`, `gcloud-cli`,
-    `jdk-mission-control`, `podman-desktop`).
-  - **Productivity & Notes**: Cloud storage and knowledge management (`google-drive`, `obsidian`).
+  - **Browsers**: Primary web browser (`google-chrome`).
+  - **Terminals**: Terminal emulator (`ghostty`).
+  - **Development & IDEs**: Editors, DB clients, and IDEs (`dbdelve`, `visual-studio-code`, `winc`, `zed`).
+  - **Developer Tools**: API clients and cloud CLIs (`bruno`, `gcloud-cli`).
+  - **Productivity & Notes**: Cloud storage, AI assistant, and notes (`google-drive`, `google-gemini`, `obsidian`).
   - **macOS Utilities & Automation**: Mac automation and shortcut managers (`hammerspoon`, `hyperkey`, `keyclu`).
   - **Security & Passwords**: Password managers (`1password@7`).
   - **Media**: Media players (`vlc`).
   - **Fonts**: Patched fonts for terminal glyphs (`font-fira-code-nerd-font`, `font-meslo-lg-nerd-font`).
-- **`MasBrewfile`**: Mac App Store packages managed via `mas`.
+- **`MasBrewfile`**: Mac App Store packages managed via `mas` (disabled by default when `DOTFILES_PROFILE="work"`,
+  overridable via `ENABLE_MAS_BREWFILE`).
 - **`VscodeBrewfile`**: Curated Visual Studio Code extensions.
 - **`ProfessionalBrewfile`** *(optional, uncommitted)*: Supplementary Homebrew bundle for work-specific or proprietary
   tools.
@@ -48,22 +48,18 @@ reduces LLM token consumption. CodeBurn is available through the `cb` shell alia
 
 ### Automated Installation
 
-Before bootstrapping, optionally configure `.env` with values such as `GIT_USER_NAME`, `GIT_USER_EMAIL`, and
-`GIT_SIGNING_KEY`. Installation is executed automatically during machine bootstrap. By default, this installs CLI
-tools and VS Code extensions:
+1. Configure optional variables in `.env` before bootstrapping (such as `GIT_USER_NAME`, `GIT_USER_EMAIL`,
+   `GIT_SIGNING_KEY`, `DOTFILES_PROFILE`, and `ENABLE_MAS_BREWFILE`).
+2. Run `./bootstrap.sh` (or `make`) to link configurations and install all package bundles (`Brewfile`, `CaskBrewfile`,
+   `VscodeBrewfile`, optional `ProfessionalBrewfile`, and `MasBrewfile` unless `DOTFILES_PROFILE="work"`).
 
 ```bash
 ./bootstrap.sh
 ```
 
-To also install GUI applications and Mac App Store apps on a new machine, use:
-
-```bash
-./bootstrap.sh --with-gui
-```
-
-Routine Homebrew updates use `make update`, which upgrades formulae only and leaves Casks untouched. GUI bundles can
-also be installed separately with `make brew-gui-packages`.
+Routine Homebrew updates use `make update`, which upgrades formulae only and leaves Casks untouched. Run
+`make brew-packages` to install all Brewfiles without full bootstrap. Set `DOTFILES_PROFILE="work"` or
+`ENABLE_MAS_BREWFILE=false` in `.env` to skip `MasBrewfile` on managed work Macs.
 
 ### Manual Installation
 
@@ -71,12 +67,13 @@ To install or synchronize packages directly using Homebrew Bundle:
 
 ```bash
 brew bundle --file=install/Brewfile
+brew bundle --file=install/CaskBrewfile
 brew bundle --file=install/VscodeBrewfile
 ```
 
-For GUI applications and Mac App Store apps, run these separately:
+For Mac App Store apps and optional work-specific tools, run these separately:
 
 ```bash
-brew bundle --file=install/CaskBrewfile
 brew bundle --file=install/MasBrewfile
+brew bundle --file=install/ProfessionalBrewfile
 ```

@@ -1,7 +1,3 @@
-# Get inspiration from https://github.com/evantravers/dotfiles/blob/before-nix/Makefile
-
-
-
 # Dotfiles directory
 DOTFILES_DIR := $(shell dirname $(realpath $(firstword $(MAKEFILE_LIST))))
 
@@ -23,12 +19,6 @@ PROFILE       := $(HOME)/.profile
 # update path
 PATH := $(HOMEBREW_PREFIX)/bin:$(DOTFILES_DIR)/bin:$(N_PREFIX)/bin:$(PATH)
 
-# Shell
-#SHELL := env PATH=$(PATH) /bin/bash
-
-# Homebrew prefix
-#BIN := $(HOMEBREW_PREFIX)/bin
-
 install: boostrap
 
 update:
@@ -48,9 +38,7 @@ brew:
 
 brew-packages: brew
 	brew bundle --file=$(DOTFILES_DIR)/install/Brewfile || true
-	brew bundle --file=$(DOTFILES_DIR)/install/VscodeBrewfile || true
-
-brew-gui-packages: brew
 	brew bundle --file=$(DOTFILES_DIR)/install/CaskBrewfile || true
-	brew bundle --file=$(DOTFILES_DIR)/install/MasBrewfile || true
+	bash -c 'if [[ -f "$(DOTFILES_DIR)/.env" ]]; then source "$(DOTFILES_DIR)/.env"; fi; source "$(DOTFILES_DIR)/lib/lib.sh"; if is_personal_job_enabled "$${ENABLE_MAS_BREWFILE:-}"; then brew bundle --file="$(DOTFILES_DIR)/install/MasBrewfile" || true; else info "Skipping MasBrewfile (DOTFILES_PROFILE=$${DOTFILES_PROFILE:-personal})"; fi'
 	brew bundle --file=$(DOTFILES_DIR)/install/VscodeBrewfile || true
+	[ ! -f "$(DOTFILES_DIR)/install/ProfessionalBrewfile" ] || brew bundle --file="$(DOTFILES_DIR)/install/ProfessionalBrewfile" || true
