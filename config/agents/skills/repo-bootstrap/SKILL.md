@@ -283,6 +283,12 @@ Run these steps idempotently in both `bootstrap` and `upgrade` modes after `.git
      }
      ```
 
+   - **`semantic-release` Ruleset Compatibility**: Enabling `pull_request` or `required_status_checks` on
+     `~DEFAULT_BRANCH` blocks direct `chore(release)` pushes made by `@semantic-release/git` with `secrets.GITHUB_TOKEN`
+     (`GITHUB_TOKEN` cannot satisfy or bypass branch protection rulesets). Either configure a PAT or GitHub App token
+     with a matching entry in `bypass_actors` (for OIDC PAT exchange setup, see the
+     `professional-dktunited-oidc-pat-release` skill), or switch to a PR-based release flow such as `release-please`.
+
    - **GitHub Free Private-Repo Fallback**: If the repository is private and `gh api repos/{owner}/{repo}/rulesets`
      fails with a GitHub Free plan limitation (`403` / `404` / `422` upgrade-required response), emit a clear warning
      explaining the GitHub Free private-repo limitation and skip the unsupported ruleset without failing the run.
