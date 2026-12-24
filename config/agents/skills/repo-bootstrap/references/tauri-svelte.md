@@ -26,11 +26,37 @@ Align coding conventions with `rust-best-practices` and `frontend-best-practices
       so `cargo::*` manifest lints fail non-zero, and run `cargo-shear --deny-warnings` alongside `cargo clippy` when
       installed to cover `[dev-dependencies]`, cross-`cfg` branches, and unlinked files; resolve all `cargo::*` manifest
       lints (including deprecated keys).
+
   - Centralize shared crate versions in `[workspace.dependencies]` for multi-crate repos.
-  - Configure resource-efficient profiles:
-    - `[profile.release]`: `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1`.
+
+  - Configure resource-efficient profiles in root `Cargo.toml`:
+    - `[profile.release]`: `lto = "thin"`, `strip = "symbols"`, `codegen-units = 1` (optionally add
+      `[profile.release.package."*"]` with `codegen-units = 16` when cold dependency builds dominate release times).
     - `[profile.dev.package."*"]`: `opt-level = 2` (fast runtime for dependencies without slowing incremental app
-      builds).
+      builds locally).
+    - `[profile.ci]`: `inherits = "dev"` with `[profile.ci.package."*"]` set to `opt-level = 0` for fast CI
+      `clippy`/`test` jobs (`--profile ci`), leaving local `dev` builds optimized.
+
+    ```toml
+    [profile.dev.package."*"]
+    opt-level = 2
+
+    [profile.ci]
+    inherits = "dev"
+
+    [profile.ci.package."*"]
+    opt-level = 0
+
+    [profile.release]
+    lto = "thin"
+    strip = "symbols"
+    codegen-units = 1
+
+    # Optional when cold dependency builds dominate release times:
+    [profile.release.package."*"]
+    codegen-units = 16
+    ```
+
 - **Worktree-Safe Cargo Caching**:
   - Never share `CARGO_TARGET_DIR` globally across parallel `.worktrees/*` builds (concurrent invocations block on
     `.cargo-lock`).
@@ -298,6 +324,72 @@ expected = """warning: unused variable: `data`
     ```
 
   - Setup via `jdx/mise-action` + `swatinem/rust-cache@v2` -> `pnpm install --frozen-lockfile` -> `mise run verify`
-    (plus `cargo-deny` check if configured).
-- **`release.yml`** (optional): `concurrency: { group: release, cancel-in-progress: false }`, `semantic-release` (with
-  `tomato-toml` when bumping `Cargo.toml`) + `tauri-apps/tauri-action@v1`.
+    (plus `cargo-deny` check if configured). Pass `shared-key` and `cache-on-failure: true` to `swatinem/rust-cache@v2`
+    so `Cargo.lock` version bumps and failed runs still hit warm dependency caches:
+
+    ```yaml
+    - uses: swatinem/rust-cache@v2
+      with:
+        shared-key: tauri-ci
+        cache-on-failure: true
+    ```
+
+- **`release.yml`** (optional):
+  - Set `concurrency: { group: release, cancel-in-progress: false }`.
+
+  - **Recommended pipeline flow**: `analyze` (`dryRun`) -> parallel `verify` + `build` -> `semantic-release`:
+    1. **`analyze`**: Run `semantic-release` with `dryRun: true` to determine whether a release is due and expose the
+       next version (skips expensive builds on non-releasing commits).
+    2. **`verify` + `build` (parallel)**: Run `mise run verify` (using `--profile ci` for Cargo checks/tests) alongside
+       `tauri-apps/tauri-action@v1` packaging. Apply the analyzed `next_release_version` in the `build` job before
+       packaging (e.g., running the bump script below without committing, or passing the version via action inputs) so
+       `draftRelease: true` artifacts carry the new version rather than `HEAD`'s previous version.
+    3. **`semantic-release`**: Once `verify` and `build` succeed, run the publishing job (Node-only—no Rust toolchain or
+       crates.io access needed) to bump versions, commit/tag via `@semantic-release/git`, and publish/finalize the
+       release.
+
+  - **Zero-dependency Cargo version bump (replaces `tomato-toml`)**: Invoke a small Node script from
+    `@semantic-release/exec` `prepareCmd` (e.g., `node scripts/bump-cargo-version.mjs ${nextRelease.version}`) to update
+    both `Cargo.toml` (`[workspace.package].version`, or `[package].version` for single-crate repos) and matching
+    workspace entries in `Cargo.lock` without installing Cargo or fetching crates.io:
+
+    ```js
+    import { readFileSync, writeFileSync } from "node:fs";
+
+    const version = process.argv[2];
+    if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(version)) {
+      throw new Error(`Invalid semver version: ${version}`);
+    }
+
+    const cargoToml = readFileSync("Cargo.toml", "utf8");
+    let foundToml = false;
+    const updatedToml = cargoToml.replace(
+      /(\[workspace\.package\](?:(?!^\[)[\s\S])*?^version\s*=\s*")[^"]*(")/m,
+      (_, prefix, suffix) => {
+        foundToml = true;
+        return `${prefix}${version}${suffix}`;
+      },
+    );
+    if (!foundToml) {
+      throw new Error("Failed to locate [workspace.package].version in Cargo.toml");
+    }
+    writeFileSync("Cargo.toml", updatedToml);
+
+    // LF-normalized Cargo.lock; list workspace crates inheriting workspace.package.version.
+    const workspaceCrates = new Set(["<crate-name>"]);
+    const cargoLock = readFileSync("Cargo.lock", "utf8");
+    const matched = new Set();
+    const updatedLock = cargoLock.replace(
+      /\[\[package\]\]\nname = "([^"]+)"\nversion = "[^"]*"(?!\nsource = )/g,
+      (block, name) => {
+        if (!workspaceCrates.has(name)) return block;
+        matched.add(name);
+        return `[[package]]\nname = "${name}"\nversion = "${version}"`;
+      },
+    );
+    if (matched.size !== workspaceCrates.size) {
+      const missing = [...workspaceCrates].filter((name) => !matched.has(name)).join(", ");
+      throw new Error(`Missing Cargo.lock entries: ${missing}`);
+    }
+    writeFileSync("Cargo.lock", updatedLock);
+    ```
