@@ -20,7 +20,8 @@ Oh My Zsh plugins, and modular custom configurations.
   - `aliases.zsh`: Personal command aliases (e.g. `cb` for CodeBurn, `k` for kubectl, `ll`/`la`).
   - `modules.zsh`: Tool initialization modules (e.g. `carapace` completions, `zoxide`, `google-cloud-sdk`).
   - `utils.zsh`: Helper shell utility functions.
-  - `fnox.zsh`: Custom shell integrations.
+  - `fnox.zsh`: Exports Keychain secrets synchronously via `fnox export`, preferring
+    `~/.config/fnox/fnox-professional.toml` over `~/.config/fnox/config.toml` (merged natively by `fnox`).
   - `professional.zsh` (optional, gitignored): Machine- or work-specific environment overrides loaded non-deferred
     (e.g., overriding `OBSIDIAN_VAULT` or `DKT_CONTEXT_DIR`).
 

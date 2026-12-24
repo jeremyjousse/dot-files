@@ -57,6 +57,10 @@ rmdir "$HOME"/.copilot/rules 2>/dev/null || true
 link_config_files "$PWD"/config/alacritty "$HOME"/.config/alacritty
 create_folder "$HOME"/.cargo
 link_config_files "$PWD"/config/cargo/config.toml "$HOME"/.cargo/config.toml
+
+create_folder "$HOME"/.config/fnox
+link_config_files "$PWD"/fnox.toml "$HOME"/.config/fnox/config.toml
+
 link_config_files "$PWD"/config/gh-dash "$HOME"/.config/gh-dash
 link_config_files "$PWD"/config/ghostty "$HOME"/.config/ghostty
 link_config_files "$PWD"/config/git/.gitconfig "$HOME"/.gitconfig
