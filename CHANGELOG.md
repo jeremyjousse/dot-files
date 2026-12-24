@@ -1,3 +1,10 @@
+# [0.62.0](https://github.com/jeremyjousse/dot-files/compare/v0.61.0...v0.62.0) (2026-12-24)
+
+
+### Features
+
+* **opencode:** add gchat triagecommand ([17a1999](https://github.com/jeremyjousse/dot-files/commit/17a19997dc891c800d28e4e347d58a9af55f4b9f))
+
 # [0.61.0](https://github.com/jeremyjousse/dot-files/compare/v0.60.0...v0.61.0) (2026-12-18)
 
 
