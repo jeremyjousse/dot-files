@@ -76,6 +76,7 @@ fi
 RTK_STATUS=$(rtk init --show | grep 'OpenCode: plugin installed')
 if [ -z "$RTK_STATUS" ]; then
 	info "Install Open code plugins"
+	rtk init -g --agent opencode
 fi
 
 PI_RTK_EXTENSION="$HOME/.pi/agent/extensions/rtk.ts"
