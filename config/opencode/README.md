@@ -14,9 +14,10 @@ centralized AI hub in [`config/agents/`](../agents/README.md).
   - `sdlc-0-discover`, `sdlc-1-refine`, `sdlc-3-review` &rarr; `sdlc-readonly`
   - `sdlc-2-develop`, `sdlc-4-pr`, `sdlc-5-review-pr` &rarr; `sdlc-worker`
   - `pr-analyze` &rarr; `pr-analyzer`
+  - `daily-note-triage` &rarr; `obsidian-curator`
   - `repo-audit`, `tech-debt`, `update-dependencies` &rarr; active session agent
 - **`agents/`**: Thin guardrail-only agent definitions (`~/.config/opencode/agents`) for `sdlc-readonly`, `sdlc-worker`,
-  `pr-analyzer`, and `yolo`. Permissions are enforced per agent in `opencode.jsonc`.
+  `pr-analyzer`, `obsidian-curator`, and `yolo`. Permissions are enforced per agent in `opencode.jsonc`.
 - **Skills (`~/.agents/skills/`)**: Auto-discovered natively from `~/.agents/skills/` (mirrored from
   `config/agents/skills/` via `bootstrap.sh`, `mise run sync:agents`, or `make sync-agents`).
 

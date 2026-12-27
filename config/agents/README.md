@@ -19,7 +19,8 @@ Single source of truth for shared AI coding assistant skills and universal opera
   - **Audit & Maintenance**: `repo-audit/`, `repo-bootstrap/`, `tech-debt/`, `update-dependencies/`.
   - **Language & Craft**: `documentation-best-practices/`, `frontend-best-practices/`, `frontend-senior-review/`,
     `github/`, `obsidian-daily-notes/`, `obsidian-llm-wiki/`, `obsidian-project-management/`,
-    `python-best-practices/`, `rust-best-practices/`, `rust-senior-review/`, `code-quality-analyzer/`.
+    `obsidian-vault-curation/`, `python-best-practices/`, `rust-best-practices/`, `rust-senior-review/`,
+    `code-quality-analyzer/`.
 
 ## Multi-Harness Sync & Symlink Topology (`bootstrap.sh`)
 
@@ -40,7 +41,7 @@ extensions:
 
 ## Capability-Tier Agents
 
-Agents are consolidated into four capability tiers (`config/opencode/agents/` and `config/copilot/agents/`):
+Agents are consolidated into five capability tiers (`config/opencode/agents/` and `config/copilot/agents/`):
 
 - **`sdlc-readonly`**: Read-only workspace tier (`edit: deny`) for Stage 0 discovery, Stage 1 refinement, and Stage 4
   verification.
@@ -48,6 +49,8 @@ Agents are consolidated into four capability tiers (`config/opencode/agents/` an
   workflows.
 - **`pr-analyzer`**: Read-only workspace tier with gated `obsidian` CLI access for conceptual PR analysis
   (`/pr-analyze`).
+- **`obsidian-curator`**: Vault curation tier with `obsidian` CLI read/link-audit access (`allow`) and confirmed
+  trash-safe deletion/move access (`ask`, `permanent`/`eval`/`dev:*` denied) for `/daily-note-triage`.
 - **`yolo`**: Standalone `mode: primary` agent (`user-invocable: true`, `disable-model-invocation: true` in Copilot)
   with unrestricted tool access and explicit SDLC gate bypass.
 
