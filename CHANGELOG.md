@@ -1,3 +1,15 @@
+# [0.63.0](https://github.com/jeremyjousse/dot-files/compare/v0.62.0...v0.63.0) (2026-12-27)
+
+
+### Bug Fixes
+
+* **install:** run rtk init for opencode when plugin is missing ([6fce6cc](https://github.com/jeremyjousse/dot-files/commit/6fce6cc5b417f7238debf835ca723060cdc204f3))
+
+
+### Features
+
+* **agents:** centralize obsidian-curator with obsidian CLI access ([161064f](https://github.com/jeremyjousse/dot-files/commit/161064ff7e25f4c798c35bfbaa314800df4b4f29))
+
 # [0.62.0](https://github.com/jeremyjousse/dot-files/compare/v0.61.0...v0.62.0) (2026-12-24)
 
 
