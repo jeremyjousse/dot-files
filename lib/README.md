@@ -41,8 +41,8 @@ to configure and provision a macOS workstation idempotently.
 - **`prepare.sh`**: Initial macOS preparation tasks (e.g. accepting Xcode license agreement).
 - **`git_repositories.sh`**: Clones personal development repositories into `$DEVELOPMENT_ROOT_FOLDER/Personal/`.
 - **`disk.sh`**: Runs the read-only disk diagnostic for `doctor.sh --disk` using `dust` and `kondo --dry-run`.
-- **`cleanup.sh`**: Runs the interactive cleanup menu for `doctor.sh --clean` (`kondo`, Cargo `build-dir`, `sccache`,
-  `uv`, Homebrew, and `pnpm`).
+- **`cleanup.sh`**: Runs the interactive cleanup menu for `doctor.sh --clean` (`kondo`, Cargo `build-dir`, Cargo
+  `registry`/`git`, `sccache`, `uv`, Homebrew, and `pnpm`).
 - **`update.sh`**: Updates installed language runtimes via `mise upgrade`.
 
 ## Usage & Execution Order

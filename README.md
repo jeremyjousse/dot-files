@@ -41,11 +41,14 @@ Run the interactive cleanup menu:
 ./doctor.sh --clean
 ```
 
-The menu cleans project artifacts (`kondo`), Cargo `build-dir`, `sccache`, `uv`, Homebrew, and `pnpm`.
+The menu cleans project artifacts (`kondo`), Cargo `build-dir`, Cargo `registry`/`git`, `sccache`, `uv`, Homebrew, and
+`pnpm`.
 Each action asks for confirmation before deleting files.
 Run `./bootstrap.sh` (or `make brew-packages`) to install `dust`, `kondo`, and `sccache` from `install/Brewfile`.
 
 Cargo `build-dir` (`${CARGO_CACHE_HOME:-${CARGO_HOME:-~/.cargo}}/build`) holds per-workspace intermediate artifacts.
+The Cargo `registry` and `git` cache action removes `${CARGO_HOME:-~/.cargo}/{registry,git}` and keeps `bin/` and
+`config.toml`.
 The `sccache` action clears the shared Rust compilation cache across branches and worktrees.
 Stop `cargo`, `rustc`, `rust-analyzer`, `clippy-driver`, and `rustdoc` before deleting either Rust cache.
 Also stop `sccache` before deleting `build-dir`.

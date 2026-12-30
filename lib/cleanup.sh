@@ -65,6 +65,31 @@ cleanup_cargo_build_dir() {
 	rm -rf -- "$build_dir"
 }
 
+cleanup_cargo_registry() {
+	local answer dir cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+	local targets=()
+
+	for dir in "${cargo_home%/}/registry" "${cargo_home%/}/git"; do
+		if [[ -d "$dir" && ! -L "$dir" && "$dir" != "/" ]]; then
+			targets+=("$dir")
+		fi
+	done
+	if [[ ${#targets[@]} -eq 0 ]]; then
+		info "No Cargo registry or git cache found under ${cargo_home%/}"$'\n'
+		return 0
+	fi
+
+	printf '\nCargo registry & git cache (preserves bin/ and config.toml):\n'
+	du -shx "${targets[@]}" || return 1
+	warning $'Close cargo, rustc, rust-analyzer, clippy-driver, and rustdoc before continuing. Future builds will re-download crates.\n'
+	printf 'Type DELETE to remove these directories: '
+	IFS= read -r answer || return 1
+	[[ "$answer" == "DELETE" ]] || return 0
+
+	cleanup_ensure_stopped cargo rustc rust-analyzer clippy-driver rustdoc || return 1
+	rm -rf -- "${targets[@]}"
+}
+
 cleanup_sccache() {
 	local answer stats cache_dir
 	cleanup_require_tool sccache || return 1
@@ -123,18 +148,21 @@ cleanup_pnpm() {
 
 cleanup_menu() {
 	local choice status
+	local cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+	local cargo_cache_home="${CARGO_CACHE_HOME:-$cargo_home}"
 	if [[ ! -t 0 || ! -t 1 ]]; then
 		error $'Cleanup requires an interactive terminal\n' >&2
 		return 1
 	fi
 	while true; do
 		printf '\n1. Project artifacts (kondo)\n'
-		printf '2. Cargo build-dir (all workspaces)\n'
-		printf '3. sccache (shared Rust cache)\n'
-		printf '4. Prune uv cache\n'
-		printf '5. Clear uv cache\n'
-		printf '6. Homebrew\n'
-		printf '7. pnpm store\n'
+		printf '2. Cargo build-dir (%s/build)\n' "${cargo_cache_home%/}"
+		printf '3. Cargo registry & git cache (%s/{registry,git})\n' "${cargo_home%/}"
+		printf '4. sccache (shared Rust cache)\n'
+		printf '5. Prune uv cache\n'
+		printf '6. Clear uv cache\n'
+		printf '7. Homebrew\n'
+		printf '8. pnpm store\n'
 		printf '0. Exit\n'
 		printf 'Choice: '
 		IFS= read -r choice || return 0
@@ -142,11 +170,12 @@ cleanup_menu() {
 		case "$choice" in
 		1) cleanup_projects || status=$? ;;
 		2) cleanup_cargo_build_dir || status=$? ;;
-		3) cleanup_sccache || status=$? ;;
-		4) cleanup_uv prune || status=$? ;;
-		5) cleanup_uv clean || status=$? ;;
-		6) cleanup_homebrew || status=$? ;;
-		7) cleanup_pnpm || status=$? ;;
+		3) cleanup_cargo_registry || status=$? ;;
+		4) cleanup_sccache || status=$? ;;
+		5) cleanup_uv prune || status=$? ;;
+		6) cleanup_uv clean || status=$? ;;
+		7) cleanup_homebrew || status=$? ;;
+		8) cleanup_pnpm || status=$? ;;
 		0) return 0 ;;
 		*)
 			error $'Invalid choice\n' >&2
