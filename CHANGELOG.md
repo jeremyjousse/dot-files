@@ -1,3 +1,10 @@
+# [0.64.0](https://github.com/jeremyjousse/dot-files/compare/v0.63.0...v0.64.0) (2026-12-30)
+
+
+### Features
+
+* **doctor:** add disk diagnostic and interactive cache cleanup ([4d1a450](https://github.com/jeremyjousse/dot-files/commit/4d1a450adeb3b24264168f1d8051e094d3206be9))
+
 # [0.63.0](https://github.com/jeremyjousse/dot-files/compare/v0.62.0...v0.63.0) (2026-12-27)
 
 
