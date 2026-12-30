@@ -40,9 +40,12 @@ to configure and provision a macOS workstation idempotently.
   - OpenCode agent plugins via `rtk init`.
 - **`prepare.sh`**: Initial macOS preparation tasks (e.g. accepting Xcode license agreement).
 - **`git_repositories.sh`**: Clones personal development repositories into `$DEVELOPMENT_ROOT_FOLDER/Personal/`.
+- **`disk.sh`**: Runs the read-only disk diagnostic for `doctor.sh --disk` using `dust` and `kondo --dry-run`.
+- **`cleanup.sh`**: Runs the interactive cleanup menu for `doctor.sh --clean` (`kondo`, Cargo `build-dir`, `sccache`,
+  `uv`, Homebrew, and `pnpm`).
 - **`update.sh`**: Updates installed language runtimes via `mise upgrade`.
 
 ## Usage & Execution Order
 
-All scripts are orchestrated sequentially by `bootstrap.sh`. Individual scripts can also be sourced in interactive
-Bash/Zsh sessions when troubleshooting.
+`bootstrap.sh` orchestrates the provisioning scripts. `doctor.sh` loads the disk and cleanup libraries on demand.
+Individual scripts can also be sourced in interactive Bash/Zsh sessions when troubleshooting.

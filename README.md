@@ -24,6 +24,33 @@ make brew-packages
 
 Run `make update` to update Homebrew formulae without upgrading GUI applications.
 
+## Disk Usage
+
+Run the read-only disk diagnostic:
+
+```bash
+./doctor.sh --disk
+```
+
+The report lists large home directories, caches, logs, and project artifacts using `dust` and `kondo --dry-run`.
+Sizes can overlap, and the report does not decide whether an artifact is safe to delete.
+
+Run the interactive cleanup menu:
+
+```bash
+./doctor.sh --clean
+```
+
+The menu cleans project artifacts (`kondo`), Cargo `build-dir`, `sccache`, `uv`, Homebrew, and `pnpm`.
+Each action asks for confirmation before deleting files.
+Run `./bootstrap.sh` (or `make brew-packages`) to install `dust`, `kondo`, and `sccache` from `install/Brewfile`.
+
+Cargo `build-dir` (`${CARGO_CACHE_HOME:-${CARGO_HOME:-~/.cargo}}/build`) holds per-workspace intermediate artifacts.
+The `sccache` action clears the shared Rust compilation cache across branches and worktrees.
+Stop `cargo`, `rustc`, `rust-analyzer`, `clippy-driver`, and `rustdoc` before deleting either Rust cache.
+Also stop `sccache` before deleting `build-dir`.
+Cache cleanup can slow down subsequent builds or trigger package downloads.
+
 ## Repository Directory Map
 
 Each key folder contains a dedicated `README.md` documenting its configuration and usage:
