@@ -1,3 +1,10 @@
+# [0.65.0](https://github.com/jeremyjousse/dot-files/compare/v0.64.0...v0.65.0) (2026-12-31)
+
+
+### Features
+
+* **doctor:** add Cargo registry and git cache cleanup ([94d5bb0](https://github.com/jeremyjousse/dot-files/commit/94d5bb0d051d3cde8e49c59fedebc1766ebec516))
+
 # [0.64.0](https://github.com/jeremyjousse/dot-files/compare/v0.63.0...v0.64.0) (2026-12-30)
 
 
